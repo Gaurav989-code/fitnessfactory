@@ -1,0 +1,194 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  /* BRAND COLORS */
+  --color-energy: #FF8A00;
+  --color-energy-light: #FFA733;
+
+  --color-cyan: #00C8FF;
+  --color-cyan-light: #55DDFF;
+
+  /* DARK THEME */
+  --color-dark: #05080D;
+  --color-dark-soft: #0A111A;
+  --color-dark-card: #111C28;
+
+  /* TEXT COLORS */
+  --color-muted: #A3B0BD;
+
+  /* FONTS */
+  --font-heading: "Barlow Condensed", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+/* ROOT */
+
+:root {
+  font-family: var(--font-body);
+  color: #FFFFFF;
+  background: #05080D;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  font-optical-sizing: auto;
+  scroll-behavior: auto;
+}
+
+/* GLOBAL RESET */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #05080D;
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* TEXT SELECTION */
+
+::selection {
+  background: #00C8FF;
+  color: #05080D;
+}
+
+/* CUSTOM SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05080D;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #00C8FF,
+    #FF8A00
+  );
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #55DDFF;
+}
+
+/* REUSABLE UTILITIES */
+
+/* Container */
+
+@utility container-padding {
+  @apply px-5 sm:px-8 lg:px-12 xl:px-16;
+}
+
+@utility container-main {
+  @apply mx-auto w-full max-w-[1600px]
+    px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20;
+}
+
+/* Section Spacing */
+
+@utility section-padding {
+  @apply py-20 md:py-28 lg:py-32;
+}
+
+/* BRAND GRADIENT */
+
+@utility text-gradient {
+  background: linear-gradient(
+    90deg,
+    #FF8A00 0%,
+    #00C8FF 55%,
+    #FFFFFF 100%
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* CYAN GLOW */
+
+@utility cyan-glow {
+  box-shadow: 0 0 35px rgb(0 200 255 / 20%);
+}
+
+/* ORANGE GLOW */
+
+@utility orange-glow {
+  box-shadow: 0 0 35px rgb(255 138 0 / 20%);
+}
+
+/* BRAND GLOW */
+
+@utility brand-glow {
+  box-shadow:
+    0 0 20px rgb(0 200 255 / 15%),
+    0 0 40px rgb(255 138 0 / 10%);
+}
+
+/* SMOOTH SCROLLING SUPPORT */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* [#00c8ff] */
