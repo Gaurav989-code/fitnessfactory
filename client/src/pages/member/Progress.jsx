@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   FaWeight,
@@ -11,10 +12,13 @@ import {
   FaCalendarAlt,
   FaSyncAlt,
   FaTrash,
+  FaExclamationTriangle,
+  FaArrowRight,
 } from "react-icons/fa";
 
-import { useGetMyMeasurementsQuery } from "../../features/measurements/measurementApi";
+import { useSelector } from "react-redux";
 
+import { useGetMyMeasurementsQuery } from "../../features/measurements/measurementApi";
 import { useDeleteProgressPhotoMutation } from "../../features/progress/photoApi";
 
 const formatDate = (date) => {
@@ -113,7 +117,6 @@ const WeightChart = ({ records }) => {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm text-gray-400">Weight history</p>
-
           <p className="mt-1 text-2xl font-black text-white">
             {points[points.length - 1].weight} kg
           </p>
@@ -209,6 +212,20 @@ const WeightChart = ({ records }) => {
 };
 
 export default function Progress() {
+  const user = useSelector((state) => state.auth?.user);
+
+  const membershipEndDate = user?.membershipEndDate
+    ? new Date(user.membershipEndDate)
+    : null;
+
+  const hasValidEndDate =
+    membershipEndDate && !Number.isNaN(membershipEndDate.getTime());
+
+  const membershipExpired =
+    user?.membershipStatus !== "active" ||
+    !hasValidEndDate ||
+    membershipEndDate.getTime() <= Date.now();
+
   const { data, isLoading, isError, refetch, isFetching } =
     useGetMyMeasurementsQuery();
 
@@ -263,7 +280,6 @@ export default function Progress() {
         )
       : 0;
 
-  // Prepare photos with their measurement IDs.
   const photoItems = sortedMeasurements.flatMap((record) =>
     ["front", "back", "side"]
       .filter((side) => record.progressPhotos?.[side]?.url)
@@ -277,7 +293,6 @@ export default function Progress() {
 
   const sortedBodyRecords = [...bodyRecords].reverse();
 
-  // Delete one selected photo.
   const handleDeletePhoto = async (photo) => {
     const confirmed = window.confirm(
       `Are you sure you want to permanently delete your ${photo.side} photo?`,
@@ -286,11 +301,10 @@ export default function Progress() {
     if (!confirmed) return;
 
     const key = `${photo.id}-${photo.side}`;
-
     setDeletingPhotoKey(key);
 
     try {
-      const response = await deleteProgressPhoto({
+      await deleteProgressPhoto({
         measurementId: photo.id,
         view: photo.side,
       }).unwrap();
@@ -336,6 +350,48 @@ export default function Progress() {
           Refresh
         </button>
       </div>
+
+      {/* Membership warning */}
+      {membershipExpired && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-red-500/30 bg-red-500/5 p-5 sm:p-6"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
+                <FaExclamationTriangle />
+              </div>
+
+              <div>
+                <h3 className="font-bold text-red-400">
+                  Membership Expired or Inactive
+                </h3>
+
+                <p className="mt-1 text-sm leading-relaxed text-gray-400">
+                  You can view your previous fitness records and photos, but
+                  adding new measurements and uploading progress photos is
+                  unavailable until your membership is renewed and approved.
+                </p>
+
+                {hasValidEndDate && (
+                  <p className="mt-2 text-xs text-gray-500">
+                    Membership ended: {formatDate(user.membershipEndDate)}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <Link
+              to="/member/renew-membership"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#FF8A00] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#ffa733]"
+            >
+              Renew Membership <FaArrowRight />
+            </Link>
+          </div>
+        </motion.div>
+      )}
 
       {isLoading ? (
         <div className="rounded-2xl border border-white/10 bg-[#171717] p-10 text-center text-gray-400">
@@ -437,7 +493,6 @@ export default function Progress() {
                           <td className="p-4">
                             {formatDate(record.measurementDate)}
                           </td>
-
                           <td className="p-4">{body.chest ?? "--"}</td>
                           <td className="p-4">{body.waist ?? "--"}</td>
                           <td className="p-4">{body.hips ?? "--"}</td>
@@ -455,7 +510,6 @@ export default function Progress() {
           <section>
             <div className="mb-5 flex flex-wrap items-center gap-3">
               <FaCamera className="text-xl text-[#FF8A00]" />
-
               <h2 className="text-xl font-bold">Progress Photos</h2>
 
               <span className="rounded-full bg-[#FF8A00]/10 px-3 py-1 text-xs text-[#FF8A00]">
@@ -467,7 +521,7 @@ export default function Progress() {
               <EmptyState message="You haven't uploaded any progress photos yet. Upload photos from My Measurements." />
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {photoItems.map((photo, index) => {
+                {photoItems.map((photo) => {
                   const photoKey = `${photo.id}-${photo.side}`;
 
                   return (
@@ -502,7 +556,6 @@ export default function Progress() {
                           className="flex shrink-0 items-center gap-2 rounded-lg bg-red-500/10 px-3 py-2 text-xs font-bold text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <FaTrash />
-
                           {deletingPhotoKey === photoKey
                             ? "Deleting..."
                             : "Delete"}

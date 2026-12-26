@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+
 import {
   FaArrowLeft,
   FaSearch,
-  FaCheck,
-  FaTimes,
   FaTrash,
   FaChevronLeft,
   FaChevronRight,
@@ -14,8 +13,6 @@ import {
 
 import {
   useGetAdminUsersQuery,
-  useApproveMemberMutation,
-  useRejectMemberMutation,
   useDeleteMemberMutation,
 } from "../../features/admin/adminApi";
 
@@ -41,34 +38,15 @@ export default function Members() {
     limit,
   });
 
-  const [approveMember, { isLoading: approving }] = useApproveMemberMutation();
-  const [rejectMember, { isLoading: rejecting }] = useRejectMemberMutation();
   const [deleteMember, { isLoading: deleting }] = useDeleteMemberMutation();
 
   const members = data?.users ?? [];
   const pagination = data?.pagination ?? {};
 
   const totalPages = pagination.totalPages ?? 1;
-  const totalMembers = pagination.totalUsers ?? data?.count ?? 0;
+  const totalMembers = pagination.total ?? data?.count ?? 0;
 
-  const handleApprove = async (id) => {
-    try {
-      await approveMember(id).unwrap();
-    } catch (error) {
-      alert(error?.data?.message || "Unable to approve member.");
-    }
-  };
-
-  const handleReject = async (id) => {
-    if (!window.confirm("Reject this membership application?")) return;
-
-    try {
-      await rejectMember(id).unwrap();
-    } catch (error) {
-      alert(error?.data?.message || "Unable to reject member.");
-    }
-  };
-
+  // DELETE MEMBER
   const handleDelete = async (member) => {
     const confirmed = window.confirm(
       `Permanently delete ${member.fullName}'s account? This action cannot be undone.`,
@@ -78,11 +56,16 @@ export default function Members() {
 
     try {
       await deleteMember(member._id).unwrap();
+
+      alert("Member deleted successfully.");
     } catch (error) {
+      console.error("Delete member error:", error);
+
       alert(error?.data?.message || "Unable to delete member.");
     }
   };
 
+  // UPDATE FILTERS
   const updateFilter = (setter, value) => {
     setter(value);
     setPage(1);
@@ -90,7 +73,7 @@ export default function Members() {
 
   return (
     <div className="min-h-screen bg-[#080808] px-4 py-6 text-white sm:px-6 lg:px-10 lg:py-10">
-      {/* Header */}
+      {/* HEADER */}
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link
@@ -110,6 +93,7 @@ export default function Members() {
               <h1 className="text-2xl font-bold sm:text-3xl">
                 Members Management
               </h1>
+
               <p className="mt-1 text-sm text-white/40">
                 Manage gym registrations and membership accounts.
               </p>
@@ -119,15 +103,17 @@ export default function Members() {
 
         <div className="rounded-xl border border-white/10 bg-[#151515] px-5 py-3">
           <p className="text-xs text-white/40">Total members</p>
+
           <p className="mt-1 text-2xl font-bold text-[#FF8A00]">
             {totalMembers}
           </p>
         </div>
       </header>
 
-      {/* Filters */}
+      {/* FILTERS */}
       <section className="mb-6 rounded-2xl border border-white/10 bg-[#151515] p-4 sm:p-5">
         <div className="grid gap-4 md:grid-cols-3">
+          {/* SEARCH */}
           <div className="relative">
             <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
 
@@ -140,6 +126,7 @@ export default function Members() {
             />
           </div>
 
+          {/* STATUS */}
           <select
             value={status}
             onChange={(e) => updateFilter(setStatus, e.target.value)}
@@ -151,6 +138,7 @@ export default function Members() {
             <option value="rejected">Rejected</option>
           </select>
 
+          {/* SORT */}
           <select
             value={sort}
             onChange={(e) => updateFilter(setSort, e.target.value)}
@@ -162,11 +150,12 @@ export default function Members() {
         </div>
       </section>
 
-      {/* Members table */}
+      {/* MEMBERS TABLE */}
       <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#151515]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
           <div>
             <h2 className="font-semibold">Registered Members</h2>
+
             <p className="mt-1 text-xs text-white/40">
               {totalMembers} matching accounts
             </p>
@@ -188,7 +177,9 @@ export default function Members() {
         ) : members.length === 0 ? (
           <div className="p-12 text-center">
             <FaUsers className="mx-auto mb-4 text-3xl text-white/20" />
+
             <p className="font-medium">No members found</p>
+
             <p className="mt-2 text-sm text-white/40">
               Try changing your search or filters.
             </p>
@@ -212,24 +203,30 @@ export default function Members() {
                     key={member._id}
                     className="border-b border-white/5 transition hover:bg-white/[0.02]"
                   >
+                    {/* MEMBER */}
                     <td className="px-5 py-5">
                       <p className="font-semibold">{member.fullName}</p>
+
                       <p className="mt-1 text-xs text-white/35">{member._id}</p>
                     </td>
 
+                    {/* CONTACT */}
                     <td className="px-5 py-5">
                       <p>{member.email}</p>
+
                       <p className="mt-1 text-xs text-white/40">
                         {member.phone}
                       </p>
                     </td>
 
+                    {/* REGISTRATION */}
                     <td className="px-5 py-5 text-white/50">
                       {member.createdAt
                         ? new Date(member.createdAt).toLocaleDateString("en-IN")
                         : "--"}
                     </td>
 
+                    {/* STATUS */}
                     <td className="px-5 py-5">
                       <span
                         className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
@@ -241,9 +238,10 @@ export default function Members() {
                       </span>
                     </td>
 
+                    {/* ACTIONS */}
                     <td className="px-5 py-5">
                       <div className="flex items-center gap-2">
-                        {/* View member details */}
+                        {/* VIEW DETAILS */}
                         <Link
                           to={`/admin/members/${member._id}`}
                           title="View member details"
@@ -252,35 +250,13 @@ export default function Members() {
                           <FaEye />
                         </Link>
 
-                        {/* Approve / Reject */}
-                        {member.accountStatus === "pending" && (
-                          <>
-                            <button
-                              onClick={() => handleApprove(member._id)}
-                              disabled={approving || rejecting || deleting}
-                              title="Approve"
-                              className="rounded-lg bg-green-500/10 p-2.5 text-green-400 hover:bg-green-500 hover:text-black disabled:opacity-40"
-                            >
-                              <FaCheck />
-                            </button>
-
-                            <button
-                              onClick={() => handleReject(member._id)}
-                              disabled={approving || rejecting || deleting}
-                              title="Reject"
-                              className="rounded-lg bg-red-500/10 p-2.5 text-red-400 hover:bg-red-500 hover:text-white disabled:opacity-40"
-                            >
-                              <FaTimes />
-                            </button>
-                          </>
-                        )}
-
-                        {/* Delete */}
+                        {/* DELETE */}
                         <button
+                          type="button"
                           onClick={() => handleDelete(member)}
-                          disabled={approving || rejecting || deleting}
+                          disabled={deleting}
                           title="Delete member"
-                          className="rounded-lg bg-white/5 p-2.5 text-white/50 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
+                          className="rounded-lg bg-white/5 p-2.5 text-white/50 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
                         >
                           <FaTrash />
                         </button>
@@ -293,7 +269,7 @@ export default function Members() {
           </div>
         )}
 
-        {/* Pagination */}
+        {/* PAGINATION */}
         {!isLoading && !isError && members.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 px-5 py-5">
             <p className="text-xs text-white/40">

@@ -7,12 +7,11 @@ import {
   FaTimes,
   FaEye,
   FaClock,
-  FaChevronLeft,
-  FaChevronRight,
+  FaSyncAlt,
 } from "react-icons/fa";
 
 import {
-  useGetAdminUsersQuery,
+  useGetPendingUsersQuery,
   useApproveMemberMutation,
   useRejectMemberMutation,
 } from "../../features/admin/adminApi";
@@ -21,36 +20,44 @@ import ApproveMembershipModal from "../../components/admin/ApproveMembershipModa
 
 export default function PendingMembers() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
   const [selectedMember, setSelectedMember] = useState(null);
 
-  const limit = 10;
-
-  const { data, isLoading, isFetching, isError } = useGetAdminUsersQuery({
-    search,
-    status: "pending",
-    sort: "newest",
-    page,
-    limit,
-  });
+  const { data, isLoading, isFetching, isError, refetch } =
+    useGetPendingUsersQuery(
+      {},
+      {
+        pollingInterval: 15000,
+        refetchOnMountOrArgChange: true,
+      },
+    );
 
   const [approveMember, { isLoading: approving }] = useApproveMemberMutation();
 
   const [rejectMember, { isLoading: rejecting }] = useRejectMemberMutation();
 
-  const members = data?.users ?? [];
-  const pagination = data?.pagination ?? {};
+  // GET PENDING MEMBERS
+  const pendingMembers = (data?.users ?? []).filter(
+    (member) => member.accountStatus === "pending",
+  );
 
-  const totalPages = pagination.totalPages ?? 1;
-  const totalMembers =
-    pagination.totalUsers ?? pagination.total ?? data?.count ?? 0;
+  // SEARCH MEMBERS
+  const members = pendingMembers.filter((member) => {
+    const searchValue = search.trim().toLowerCase();
 
-  // APPROVE MEMBER WITH MEMBERSHIP PLAN
+    if (!searchValue) return true;
+
+    return (
+      member.fullName?.toLowerCase().includes(searchValue) ||
+      member.email?.toLowerCase().includes(searchValue) ||
+      member.phone?.toLowerCase().includes(searchValue)
+    );
+  });
+
+  const totalMembers = pendingMembers.length;
+
+  // APPROVE MEMBER
   const handleApprove = async (approvalData) => {
     try {
-      console.log("Received approval data:", approvalData);
-
-      // Extract the actual MongoDB ID
       const rawId = approvalData?.id ?? approvalData?._id;
 
       const memberId =
@@ -62,7 +69,6 @@ export default function PendingMembers() {
       const durationDays = approvalData?.durationDays;
 
       if (!memberId || typeof memberId !== "string") {
-        console.error("Invalid member ID:", rawId);
         throw new Error("Invalid member ID. Please try again.");
       }
 
@@ -76,24 +82,22 @@ export default function PendingMembers() {
         ...(durationDays ? { durationDays } : {}),
       };
 
-      console.log("Sending approval request:", payload);
-
-      const response = await approveMember(payload).unwrap();
-
-      console.log("Approval successful:", response);
+      await approveMember(payload).unwrap();
 
       setSelectedMember(null);
+
       alert("Member approved and membership activated successfully.");
+
+      await refetch();
     } catch (error) {
       console.error("Approval error:", error);
 
-      const message =
+      alert(
         error?.data?.message ||
-        error?.data?.error ||
-        error?.message ||
-        "Unable to approve member.";
-
-      alert(message);
+          error?.data?.error ||
+          error?.message ||
+          "Unable to approve member.",
+      );
     }
   };
 
@@ -107,17 +111,15 @@ export default function PendingMembers() {
 
     try {
       await rejectMember(member._id).unwrap();
+
       alert("Membership application rejected.");
+
+      await refetch();
     } catch (error) {
       console.error("Reject error:", error);
 
       alert(error?.data?.message || "Unable to reject member.");
     }
-  };
-
-  const updateSearch = (value) => {
-    setSearch(value);
-    setPage(1);
   };
 
   return (
@@ -167,7 +169,7 @@ export default function PendingMembers() {
           <input
             type="search"
             value={search}
-            onChange={(e) => updateSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, email or mobile..."
             className="w-full rounded-xl border border-white/10 bg-[#0B0B0B] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#FF8A00]"
           />
@@ -181,13 +183,27 @@ export default function PendingMembers() {
             <h2 className="font-semibold">Membership Requests</h2>
 
             <p className="mt-1 text-xs text-white/40">
-              {totalMembers} applications awaiting review
+              {search
+                ? `${members.length} matching applications`
+                : `${totalMembers} applications awaiting review`}
             </p>
           </div>
 
-          {isFetching && (
-            <span className="text-xs text-[#FF8A00]">Updating...</span>
-          )}
+          <div className="flex items-center gap-3">
+            {isFetching && (
+              <span className="text-xs text-[#FF8A00]">Updating...</span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => refetch()}
+              disabled={isFetching}
+              title="Refresh applications"
+              className="rounded-lg border border-white/10 p-2.5 text-white/50 transition hover:border-[#FF8A00] hover:text-[#FF8A00] disabled:opacity-40"
+            >
+              <FaSyncAlt className={isFetching ? "animate-spin" : ""} />
+            </button>
+          </div>
         </div>
 
         {isLoading ? (
@@ -195,8 +211,16 @@ export default function PendingMembers() {
             Loading applications...
           </div>
         ) : isError ? (
-          <div className="p-12 text-center text-red-400">
-            Unable to load pending applications.
+          <div className="p-12 text-center">
+            <p className="text-red-400">Unable to load pending applications.</p>
+
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="mt-4 rounded-full bg-[#FF8A00] px-5 py-2 text-sm font-semibold text-black"
+            >
+              Try Again
+            </button>
           </div>
         ) : members.length === 0 ? (
           <div className="p-14 text-center">
@@ -204,18 +228,32 @@ export default function PendingMembers() {
               <FaCheck size={25} />
             </div>
 
-            <h3 className="text-lg font-semibold">All caught up!</h3>
+            <h3 className="text-lg font-semibold">
+              {search ? "No matching applications" : "All caught up!"}
+            </h3>
 
             <p className="mt-2 text-sm text-white/40">
-              There are no pending membership applications.
+              {search
+                ? "Try another name, email or mobile number."
+                : "There are no pending membership applications."}
             </p>
 
-            <Link
-              to="/admin/members"
-              className="mt-6 inline-flex rounded-full bg-[#FF8A00] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white"
-            >
-              View all members
-            </Link>
+            {search ? (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="mt-6 rounded-full bg-[#FF8A00] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white"
+              >
+                Clear Search
+              </button>
+            ) : (
+              <Link
+                to="/admin/members"
+                className="mt-6 inline-flex rounded-full bg-[#FF8A00] px-6 py-3 text-sm font-semibold text-black transition hover:bg-white"
+              >
+                View all members
+              </Link>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -287,7 +325,6 @@ export default function PendingMembers() {
                           <FaEye />
                         </Link>
 
-                        {/* OPEN MEMBERSHIP MODAL */}
                         <button
                           type="button"
                           onClick={() => setSelectedMember(member)}
@@ -298,7 +335,6 @@ export default function PendingMembers() {
                           <FaCheck />
                         </button>
 
-                        {/* REJECT */}
                         <button
                           type="button"
                           onClick={() => handleReject(member)}
@@ -314,37 +350,6 @@ export default function PendingMembers() {
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-
-        {/* PAGINATION */}
-        {!isLoading && !isError && members.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 px-5 py-5">
-            <p className="text-xs text-white/40">
-              Page {page} of {totalPages}
-            </p>
-
-            <div className="flex items-center gap-2">
-              <button
-                disabled={page <= 1 || isFetching}
-                onClick={() => setPage((current) => current - 1)}
-                className="rounded-lg border border-white/10 p-3 text-white/60 hover:border-[#FF8A00] disabled:opacity-30"
-              >
-                <FaChevronLeft size={12} />
-              </button>
-
-              <span className="rounded-lg bg-[#FF8A00] px-4 py-2 text-sm font-bold text-black">
-                {page}
-              </span>
-
-              <button
-                disabled={page >= totalPages || isFetching}
-                onClick={() => setPage((current) => current + 1)}
-                className="rounded-lg border border-white/10 p-3 text-white/60 hover:border-[#FF8A00] disabled:opacity-30"
-              >
-                <FaChevronRight size={12} />
-              </button>
-            </div>
           </div>
         )}
       </section>

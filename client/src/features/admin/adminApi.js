@@ -140,6 +140,30 @@ export const adminApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Renewal"],
     }),
+    // MEMBER NOTIFICATIONS
+    getMyNotifications: builder.query({
+      query: ({ page = 1, limit = 20 } = {}) => ({
+        url: "/notifications/my",
+        params: { page, limit },
+      }),
+      providesTags: ["Notification"],
+    }),
+
+    markMyNotificationRead: builder.mutation({
+      query: (id) => ({
+        url: `/notifications/my/${id}/read`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Notification"],
+    }),
+
+    markAllMyNotificationsRead: builder.mutation({
+      query: () => ({
+        url: "/notifications/my/read-all",
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Notification"],
+    }),
   }),
 });
 
@@ -156,6 +180,10 @@ export const {
   useGetAdminNotificationsQuery,
   useMarkNotificationReadMutation,
   useMarkAllNotificationsReadMutation,
+
+  useGetMyNotificationsQuery,
+  useMarkMyNotificationReadMutation,
+  useMarkAllMyNotificationsReadMutation,
 
   // Admin renewal hooks
   useGetRenewalRequestsQuery,

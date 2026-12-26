@@ -1,3 +1,4 @@
+
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
@@ -33,7 +34,6 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    // Block deleted, rejected or unapproved accounts
     if (user.accountStatus !== "approved") {
       return res.status(403).json({
         success: false,
@@ -42,7 +42,6 @@ export const protect = async (req, res, next) => {
     }
 
     req.user = user;
-
     next();
   } catch (error) {
     if (
@@ -62,6 +61,43 @@ export const protect = async (req, res, next) => {
       message: "Authentication failed.",
     });
   }
+};
+
+// Require an active membership for restricted actions
+export const activeMembership = (req, res, next) => {
+  // Admins are not restricted by member membership expiry.
+  if (req.user?.role === "admin") {
+    return next();
+  }
+
+  const endDate = req.user?.membershipEndDate
+    ? new Date(req.user.membershipEndDate)
+    : null;
+
+  const hasValidEndDate =
+    endDate && !Number.isNaN(endDate.getTime());
+
+  const isActive =
+    req.user?.membershipStatus === "active" &&
+    hasValidEndDate &&
+    endDate.getTime() > Date.now();
+
+  if (!isActive) {
+    const expired =
+      hasValidEndDate && endDate.getTime() <= Date.now();
+
+    return res.status(403).json({
+      success: false,
+      code: expired ? "MEMBERSHIP_EXPIRED" : "MEMBERSHIP_INACTIVE",
+      message: expired
+        ? "Your gym membership has expired. Please renew your membership to continue."
+        : "You need an active membership to perform this action.",
+      membershipStatus: expired ? "expired" : "inactive",
+      membershipEndDate: hasValidEndDate ? endDate : null,
+    });
+  }
+
+  next();
 };
 
 // Admin-only authorization

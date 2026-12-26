@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+
 import {
   FaPlus,
   FaWeight,
   FaRulerVertical,
-  FaHeartbeat,
   FaPercent,
   FaEdit,
   FaTrash,
@@ -13,6 +15,8 @@ import {
   FaSave,
   FaChartLine,
   FaCamera,
+  FaExclamationTriangle,
+  FaArrowRight,
 } from "react-icons/fa";
 
 import {
@@ -21,6 +25,7 @@ import {
   useUpdateMeasurementMutation,
   useDeleteMeasurementMutation,
 } from "../../features/measurements/measurementApi";
+
 import ProgressPhotoUploader from "../../components/member/ProgressPhotoUploader";
 
 const initialForm = {
@@ -63,7 +68,11 @@ const bodyFields = [
 const formatDate = (date) => {
   if (!date) return "--";
 
-  return new Date(date).toLocaleDateString("en-IN", {
+  const parsed = new Date(date);
+
+  if (Number.isNaN(parsed.getTime())) return "--";
+
+  return parsed.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -84,8 +93,10 @@ const StatCard = ({ title, value, unit, icon: Icon, color }) => (
     <div className="flex items-center justify-between">
       <div>
         <p className="text-sm text-white/45">{title}</p>
+
         <h3 className="mt-3 text-2xl font-bold text-white">
           {value ?? "--"}
+
           {value != null && value !== "--" && (
             <span className="ml-1 text-sm font-normal text-white/40">
               {unit}
@@ -129,12 +140,31 @@ const InputField = ({
 );
 
 export default function Measurements() {
+  // Membership information
+  const user = useSelector((state) => state.auth?.user);
+
+  const membershipEndDate = user?.membershipEndDate
+    ? new Date(user.membershipEndDate)
+    : null;
+
+  const hasValidEndDate =
+    membershipEndDate && !Number.isNaN(membershipEndDate.getTime());
+
+  const membershipActive =
+    user?.membershipStatus === "active" &&
+    hasValidEndDate &&
+    membershipEndDate.getTime() > Date.now();
+
+  const membershipExpired = !membershipActive;
+
+  // Component state
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [formError, setFormError] = useState("");
   const [photoMeasurementId, setPhotoMeasurementId] = useState(null);
 
+  // Measurement queries
   const { data, isLoading, isError, refetch } = useGetMyMeasurementsQuery();
 
   const [addMeasurement, { isLoading: adding }] = useAddMeasurementMutation();
@@ -160,6 +190,7 @@ export default function Measurements() {
   const latestBMI = latest?.bmi;
   const latestBodyFat = latest?.bodyFat;
 
+  // Close form modal
   const closeModal = () => {
     setModalOpen(false);
     setEditingId(null);
@@ -167,17 +198,27 @@ export default function Measurements() {
     setFormError("");
   };
 
+  // Open add measurement modal
   const openAddModal = () => {
+    if (membershipExpired) return;
+
     setEditingId(null);
+
     setForm({
       ...initialForm,
       measurementDate: new Date().toISOString().split("T")[0],
     });
+
     setFormError("");
     setModalOpen(true);
   };
 
+  // Open edit measurement modal
   const openEditModal = (item) => {
+    if (membershipExpired) return;
+
+    const bp = item.bloodPressure;
+
     setEditingId(item._id);
 
     setForm({
@@ -189,7 +230,15 @@ export default function Measurements() {
       height: item.height?.value ?? "",
       heartRate: item.heartRate ?? "",
       bodyFat: item.bodyFat ?? "",
-      bloodPressure: item.bloodPressure ?? "",
+
+      // Convert database object into input string
+      bloodPressure:
+        bp && typeof bp === "object"
+          ? `${bp.systolic ?? ""}/${bp.diastolic ?? ""}`
+          : typeof bp === "string"
+            ? bp
+            : "",
+
       notes: item.notes ?? "",
 
       bodyMeasurements: Object.fromEntries(
@@ -204,6 +253,7 @@ export default function Measurements() {
     setModalOpen(true);
   };
 
+  // Update normal fields
   const updateField = (field, value) => {
     setForm((previous) => ({
       ...previous,
@@ -211,6 +261,7 @@ export default function Measurements() {
     }));
   };
 
+  // Update body measurement fields
   const updateBodyField = (field, value) => {
     setForm((previous) => ({
       ...previous,
@@ -221,16 +272,24 @@ export default function Measurements() {
     }));
   };
 
+  // Submit measurement
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError("");
 
-    // Blood pressure is optional.
-    // If entered, it must use the format 120/80.
+    // Frontend membership protection
+    if (membershipExpired) {
+      setFormError("Your membership is inactive. Please renew it first.");
+      return;
+    }
+
+    // Blood pressure validation
     let bloodPressure;
 
-    if (form.bloodPressure.trim()) {
-      const bp = form.bloodPressure.trim().split("/");
+    const bpValue = String(form.bloodPressure ?? "").trim();
+
+    if (bpValue) {
+      const bp = bpValue.split("/").map((value) => value.trim());
 
       if (
         bp.length !== 2 ||
@@ -248,14 +307,14 @@ export default function Measurements() {
       };
     }
 
-    // Include only body measurements that have values.
+    // Include only body measurements that have values
     const bodyMeasurements = Object.fromEntries(
       Object.entries(form.bodyMeasurements)
-        .filter(([, value]) => value !== "")
+        .filter(([, value]) => value !== "" && value != null)
         .map(([key, value]) => [key, Number(value)]),
     );
 
-    // Build payload using only fields entered by the member.
+    // Build payload
     const payload = {
       ...(form.measurementDate && {
         measurementDate: form.measurementDate,
@@ -297,28 +356,37 @@ export default function Measurements() {
     };
 
     try {
+      let response;
+
       if (editingId) {
-        await updateMeasurement({
+        response = await updateMeasurement({
           id: editingId,
           ...payload,
         }).unwrap();
+
+        console.log("Measurement updated successfully:", response);
       } else {
-        await addMeasurement(payload).unwrap();
+        response = await addMeasurement(payload).unwrap();
+
+        console.log("Measurement added successfully:", response);
       }
 
+      // Close modal and refresh history
       closeModal();
-      refetch();
+      await refetch();
     } catch (error) {
       console.error("Measurement save error:", error);
 
       setFormError(
         error?.data?.errors?.map((item) => item.message).join(", ") ||
           error?.data?.message ||
+          error?.message ||
           "Unable to save measurement. Please try again.",
       );
     }
   };
 
+  // Delete measurement
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this measurement record?",
@@ -354,13 +422,57 @@ export default function Measurements() {
         </div>
 
         <button
+          type="button"
           onClick={openAddModal}
-          className="flex items-center gap-2 rounded-full bg-[#FF8A00] px-6 py-3 text-sm font-bold text-black transition hover:bg-white"
+          disabled={membershipExpired}
+          className="flex items-center gap-2 rounded-full bg-[#FF8A00] px-6 py-3 text-sm font-bold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#FF8A00]"
         >
           <FaPlus />
           Add Measurement
         </button>
       </div>
+
+      {/* Membership restriction warning */}
+      {membershipExpired && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8 rounded-2xl border border-red-500/30 bg-red-500/5 p-5 sm:p-6"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
+                <FaExclamationTriangle />
+              </div>
+
+              <div>
+                <h3 className="font-bold text-red-400">
+                  Membership Expired or Inactive
+                </h3>
+
+                <p className="mt-1 text-sm leading-relaxed text-gray-400">
+                  You can view your previous measurement records, but adding,
+                  editing and uploading new progress photos is unavailable until
+                  your membership renewal is approved.
+                </p>
+
+                {hasValidEndDate && (
+                  <p className="mt-2 text-xs text-gray-500">
+                    Membership ended: {formatDate(user.membershipEndDate)}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <Link
+              to="/member/renew-membership"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#FF8A00] px-5 py-3 text-sm font-bold text-black transition hover:bg-white"
+            >
+              Renew Membership <FaArrowRight />
+            </Link>
+          </div>
+        </motion.div>
+      )}
 
       {/* Statistics */}
       <section className="mb-8">
@@ -407,11 +519,12 @@ export default function Measurements() {
         </div>
       </section>
 
-      {/* History */}
+      {/* Measurement History */}
       <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#151515]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-5 sm:px-6">
           <div>
             <h2 className="font-semibold">Measurement History</h2>
+
             <p className="mt-1 text-xs text-white/40">
               {measurements.length} recorded measurements
             </p>
@@ -433,6 +546,7 @@ export default function Measurements() {
             </p>
 
             <button
+              type="button"
               onClick={refetch}
               className="mt-4 text-sm text-[#FF8A00] hover:text-white"
             >
@@ -454,12 +568,15 @@ export default function Measurements() {
               measurement.
             </p>
 
-            <button
-              onClick={openAddModal}
-              className="mt-6 rounded-full bg-[#FF8A00] px-6 py-3 text-sm font-bold text-black transition hover:bg-white"
-            >
-              Add Your First Measurement
-            </button>
+            {!membershipExpired && (
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="mt-6 rounded-full bg-[#FF8A00] px-6 py-3 text-sm font-bold text-black transition hover:bg-white"
+              >
+                Add Your First Measurement
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -514,24 +631,35 @@ export default function Measurements() {
 
                     <td className="px-5 py-5">
                       <div className="flex gap-2">
+                        {/* Upload photos */}
                         <button
                           type="button"
                           onClick={() => setPhotoMeasurementId(item._id)}
-                          title="Add progress photos"
-                          className="rounded-lg bg-[#FF8A00]/10 p-2.5 text-[#FF8A00] transition hover:bg-[#FF8A00] hover:text-black"
+                          disabled={membershipExpired}
+                          title={
+                            membershipExpired
+                              ? "Renew membership to upload photos"
+                              : "Add progress photos"
+                          }
+                          className="rounded-lg bg-[#FF8A00]/10 p-2.5 text-[#FF8A00] transition hover:bg-[#FF8A00] hover:text-black disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-[#FF8A00]/10 disabled:hover:text-[#FF8A00]"
                         >
                           <FaCamera />
                         </button>
 
+                        {/* Edit measurement */}
                         <button
+                          type="button"
                           onClick={() => openEditModal(item)}
+                          disabled={membershipExpired}
                           title="Edit measurement"
-                          className="rounded-lg bg-cyan-500/10 p-2.5 text-cyan-400 transition hover:bg-cyan-500 hover:text-black"
+                          className="rounded-lg bg-cyan-500/10 p-2.5 text-cyan-400 transition hover:bg-cyan-500 hover:text-black disabled:cursor-not-allowed disabled:opacity-30"
                         >
                           <FaEdit />
                         </button>
 
+                        {/* Delete measurement */}
                         <button
+                          type="button"
                           onClick={() => handleDelete(item._id)}
                           disabled={deleting}
                           title="Delete measurement"
@@ -549,12 +677,13 @@ export default function Measurements() {
         )}
       </section>
 
-      {/* Progress photo uploader */}
-      {photoMeasurementId && (
+      {/* Progress Photo Uploader */}
+      {photoMeasurementId && !membershipExpired && (
         <section className="mt-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">Upload Progress Photos</h2>
+
               <p className="mt-1 text-xs text-white/40">
                 Photos will be attached to the selected measurement record.
               </p>
@@ -579,15 +708,15 @@ export default function Measurements() {
         </section>
       )}
 
-      {/* Add / Edit modal */}
-      {modalOpen && (
+      {/* Add / Edit Modal */}
+      {modalOpen && !membershipExpired && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:p-6">
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             className="my-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-white/10 bg-[#121212] shadow-2xl"
           >
-            {/* Modal header */}
+            {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-5 sm:px-7">
               <div>
                 <h2 className="text-xl font-bold">
@@ -600,6 +729,7 @@ export default function Measurements() {
               </div>
 
               <button
+                type="button"
                 onClick={closeModal}
                 className="rounded-lg bg-white/5 p-3 text-white/60 transition hover:bg-red-500/10 hover:text-red-400"
                 aria-label="Close form"
@@ -610,7 +740,7 @@ export default function Measurements() {
 
             <form onSubmit={handleSubmit}>
               <div className="max-h-[70vh] space-y-8 overflow-y-auto p-5 sm:p-7">
-                {/* Basic details */}
+                {/* Basic Details */}
                 <section>
                   <h3 className="mb-4 font-semibold text-[#FF8A00]">
                     Basic Measurements
@@ -666,7 +796,7 @@ export default function Measurements() {
                   </div>
                 </section>
 
-                {/* Body measurements */}
+                {/* Body Measurements */}
                 <section>
                   <h3 className="mb-2 font-semibold text-[#FF8A00]">
                     Body Measurements
@@ -692,7 +822,7 @@ export default function Measurements() {
                   </div>
                 </section>
 
-                {/* Notes */}
+                {/* Additional Notes */}
                 <section>
                   <h3 className="mb-4 font-semibold text-[#FF8A00]">
                     Additional Notes
@@ -708,6 +838,7 @@ export default function Measurements() {
                   />
                 </section>
 
+                {/* Form Error */}
                 {formError && (
                   <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
                     {formError}
@@ -715,7 +846,7 @@ export default function Measurements() {
                 )}
               </div>
 
-              {/* Footer */}
+              {/* Modal Footer */}
               <div className="flex flex-wrap justify-end gap-3 border-t border-white/10 px-5 py-5 sm:px-7">
                 <button
                   type="button"
@@ -727,10 +858,11 @@ export default function Measurements() {
 
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || membershipExpired}
                   className="flex items-center gap-2 rounded-full bg-[#FF8A00] px-7 py-3 text-sm font-bold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <FaSave />
+
                   {saving
                     ? "Saving..."
                     : editingId

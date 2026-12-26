@@ -1,6 +1,7 @@
 import express from "express";
 
-import { protect } from "../middleware/auth.middleware.js";
+import { protect, activeMembership } from "../middleware/auth.middleware.js";
+
 import upload from "../middleware/upload.middleware.js";
 
 import {
@@ -12,9 +13,10 @@ const router = express.Router();
 
 router.use(protect);
 
-// Upload progress photos
+// Upload progress photos - active membership required
 router.post(
   "/:id/photos",
+  activeMembership,
   upload.fields([
     { name: "front", maxCount: 1 },
     { name: "back", maxCount: 1 },
@@ -23,7 +25,7 @@ router.post(
   uploadProgressPhotos,
 );
 
-// Delete an individual progress photo
+// Delete existing photos - allowed even after expiry
 router.delete("/:id/photos/:view", deleteProgressPhoto);
 
 export default router;

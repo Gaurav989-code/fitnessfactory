@@ -401,11 +401,13 @@ export const deleteUser = async (req, res) => {
 };
 
 // GET /api/admin/users/:id/details
+
+// GET /api/admin/users/:id/details
 export const getMemberDetails = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    if (!id.match(/^[0-9a-fA-F]{24}$/)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
         message: "Invalid member ID.",
@@ -454,8 +456,20 @@ export const getMemberDetails = async (req, res, next) => {
       );
     }
 
+    // Membership information
+    const membership = {
+      membershipPlan: member.membershipPlan || null,
+      membershipDurationDays: member.membershipDurationDays || null,
+      membershipStartDate: member.membershipStartDate || null,
+      membershipEndDate: member.membershipEndDate || null,
+      membershipStatus: member.membershipStatus || "inactive",
+      lastRenewedAt: member.lastRenewedAt || null,
+      membershipHistory: member.membershipHistory || [],
+    };
+
     return res.status(200).json({
       success: true,
+
       member: {
         _id: member._id,
         fullName: member.fullName,
@@ -465,14 +479,27 @@ export const getMemberDetails = async (req, res, next) => {
         accountStatus: member.accountStatus,
         createdAt: member.createdAt,
         approvedAt: member.approvedAt,
+
+        ...membership,
       },
+
       fitnessProfile,
+
+      // Keep both names for frontend compatibility
       progress: {
         totalMeasurements,
         latestMeasurement,
         weightChange,
         weightUnit: latestMeasurement?.weight?.unit || null,
       },
+
+      progressSummary: {
+        totalMeasurements,
+        firstWeight: firstMeasurement?.weight?.value ?? null,
+        latestWeight: latestMeasurement?.weight?.value ?? null,
+        weightChange,
+      },
+
       measurements,
       measurementsLimit: 20,
     });
