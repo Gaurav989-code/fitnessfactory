@@ -16,29 +16,29 @@ import AdminLayout from "./components/admin/AdminLayout";
 
 // Load Login immediately for faster navigation
 import Login from "./pages/Login";
+import Register from "./pages/Register";
+import NotFound from "./pages/NotFound";
 
 // Public Pages
 const Home = lazy(() => import("./pages/Home"));
 const FitnessCalculator = lazy(() => import("./pages/FitnessCalculator"));
 const CalorieCalculator = lazy(() => import("./pages/CalorieCalculator"));
-const Register = lazy(() => import("./pages/Register"));
-const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Member Pages
 const MemberDashboard = lazy(() => import("./pages/member/MemberDashboard"));
-const FitnessForm = lazy(() => import("./pages/member/FitnessForm"));
-const Measurements = lazy(() => import("./pages/member/Measurements"));
-const Progress = lazy(() => import("./pages/member/Progress"));
-const Profile = lazy(() => import("./pages/member/Profile"));
-const RenewMembership = lazy(() => import("./pages/member/RenewMembership"));
+import FitnessForm from "./pages/member/FitnessForm";
+import Measurements from "./pages/member/Measurements";
+import Progress from "./pages/member/Progress";
+import Profile from "./pages/member/Profile";
+import RenewMembership from "./pages/member/RenewMembership";
 
 // Admin Pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
-const Members = lazy(() => import("./pages/admin/Members"));
-const MemberDetails = lazy(() => import("./pages/admin/MemberDetails"));
-const PendingMembers = lazy(() => import("./pages/admin/PendingMembers"));
-const PreviousMembers = lazy(() => import("./pages/admin/PreviousMembers"));
-const RenewalRequests = lazy(() => import("./pages/admin/RenewalRequests"));
+import Members from "./pages/admin/Members";
+import MemberDetails from "./pages/admin/MemberDetails";
+import PendingMembers from "./pages/admin/PendingMembers";
+import PreviousMembers from "./pages/admin/PreviousMembers";
+import RenewalRequests from "./pages/admin/RenewalRequests";
 
 // Facility Pages
 const CustomDietPlans = lazy(
