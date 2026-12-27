@@ -6,9 +6,6 @@ import Navbar from "./components/layout/Navbar";
 import ScrollToTop from "./components/layout/ScrollToTop";
 import Footer from "./components/layout/Footer";
 
-// Common Components
-import PageLoader from "./components/common/PageLoader";
-
 // Authentication & Layouts
 import ProtectedRoute from "./features/auth/ProtectedRoute";
 import MemberLayout from "./components/member/MemberLayout";
@@ -66,7 +63,13 @@ export default function App() {
 
       {!hideLayout && <Navbar />}
 
-      <Suspense fallback={<PageLoader />}>
+      <Suspense
+        fallback={
+          <div className="flex min-h-[60vh] items-center justify-center bg-[#080808]">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FF8A00] border-t-transparent" />
+          </div>
+        }
+      >
         <Routes>
           {/* Main Website */}
           <Route path="/" element={<Home />} />
