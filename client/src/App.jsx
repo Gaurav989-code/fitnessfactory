@@ -22,7 +22,7 @@ const FitnessCalculator = lazy(() => import("./pages/FitnessCalculator"));
 const CalorieCalculator = lazy(() => import("./pages/CalorieCalculator"));
 
 // Member Pages
-const MemberDashboard = lazy(() => import("./pages/member/MemberDashboard"));
+import MemberDashboard from "./pages/member/MemberDashboard";
 import FitnessForm from "./pages/member/FitnessForm";
 import Measurements from "./pages/member/Measurements";
 import Progress from "./pages/member/Progress";
@@ -30,7 +30,7 @@ import Profile from "./pages/member/Profile";
 import RenewMembership from "./pages/member/RenewMembership";
 
 // Admin Pages
-const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+import AdminDashboard from "./pages/admin/AdminDashboard";
 import Members from "./pages/admin/Members";
 import MemberDetails from "./pages/admin/MemberDetails";
 import PendingMembers from "./pages/admin/PendingMembers";
