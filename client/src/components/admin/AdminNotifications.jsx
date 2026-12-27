@@ -103,6 +103,7 @@ Fitness Factory Gym`;
         onClick={() => setOpen((prev) => !prev)}
         className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/70 transition hover:border-[#FF8A00]/50 hover:text-[#FF8A00]"
         aria-label="Notifications"
+        aria-expanded={open}
       >
         <FaBell size={18} />
 
@@ -117,6 +118,7 @@ Fitness Factory Gym`;
       <AnimatePresence>
         {open && (
           <>
+            {/* MOBILE / DESKTOP OVERLAY */}
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -128,11 +130,22 @@ Fitness Factory Gym`;
               initial={{ opacity: 0, y: 10, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.97 }}
-              className="absolute right-0 top-14 z-50 w-[min(92vw,420px)] overflow-hidden rounded-2xl border border-white/10 bg-[#151515] shadow-2xl"
+              transition={{ duration: 0.18 }}
+              className="
+                fixed z-50
+                right-2 top-[76px]
+                w-[calc(100vw-16px)]
+                max-w-[420px]
+                overflow-hidden
+                rounded-2xl border border-white/10
+                bg-[#151515] shadow-2xl
+                sm:absolute sm:right-0 sm:top-14
+                sm:w-[min(420px,calc(100vw-32px))]
+              "
             >
               {/* HEADER */}
-              <div className="flex items-center justify-between border-b border-white/10 p-5">
-                <div>
+              <div className="flex items-center justify-between gap-2 border-b border-white/10 p-3 sm:p-5">
+                <div className="min-w-0">
                   <h3 className="font-bold text-white">Notifications</h3>
 
                   <p className="mt-1 text-xs text-white/40">
@@ -140,13 +153,13 @@ Fitness Factory Gym`;
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                   {unreadCount > 0 && (
                     <button
                       type="button"
                       onClick={handleMarkAllRead}
                       disabled={markingAll}
-                      className="text-xs font-semibold text-[#FF8A00] hover:text-white disabled:opacity-40"
+                      className="text-[10px] font-semibold text-[#FF8A00] hover:text-white disabled:opacity-40 sm:text-xs"
                     >
                       <FaCheckDouble className="mr-1 inline" />
                       {markingAll ? "Updating..." : "Mark all read"}
@@ -156,7 +169,8 @@ Fitness Factory Gym`;
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="text-white/40 hover:text-white"
+                    className="rounded-lg p-2 text-white/40 hover:bg-white/5 hover:text-white"
+                    aria-label="Close"
                   >
                     <FaTimes />
                   </button>
@@ -164,7 +178,7 @@ Fitness Factory Gym`;
               </div>
 
               {/* NOTIFICATION LIST */}
-              <div className="max-h-[480px] overflow-y-auto">
+              <div className="max-h-[calc(100dvh-190px)] overflow-y-auto overscroll-contain sm:max-h-[480px]">
                 {isLoading ? (
                   <p className="p-8 text-center text-sm text-white/40">
                     Loading notifications...
@@ -185,32 +199,31 @@ Fitness Factory Gym`;
                   <div>
                     {notifications.map((notification) => {
                       const renewal = isRenewalNotification(notification);
-
                       const expiry = isExpiryNotification(notification);
 
                       return (
                         <div
                           key={notification._id}
-                          className={`border-b border-white/5 p-5 transition hover:bg-white/[0.03] ${
+                          className={`border-b border-white/5 p-3 transition hover:bg-white/[0.03] sm:p-5 ${
                             !notification.isRead ? "bg-orange-500/[0.04]" : ""
                           }`}
                         >
                           {/* TITLE AND MESSAGE */}
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
+                          <div className="flex min-w-0 items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex min-w-0 items-start gap-2">
                                 <span
-                                  className={`h-2 w-2 shrink-0 rounded-full ${
+                                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
                                     renewal ? "bg-[#00C8FF]" : "bg-red-400"
                                   }`}
                                 />
 
-                                <h4 className="font-semibold text-white">
+                                <h4 className="break-words text-sm font-semibold text-white">
                                   {notification.title}
                                 </h4>
                               </div>
 
-                              <p className="mt-2 text-sm text-white/50">
+                              <p className="mt-2 break-words text-xs leading-relaxed text-white/50 sm:text-sm">
                                 {notification.message}
                               </p>
 
@@ -236,19 +249,21 @@ Fitness Factory Gym`;
                           </div>
 
                           {/* MEMBER DETAILS */}
-                          <div className="mt-4 rounded-xl border border-white/5 bg-black/30 p-3">
-                            <p className="font-semibold text-white">
+                          <div className="mt-4 min-w-0 rounded-xl border border-white/5 bg-black/30 p-3">
+                            <p className="break-words text-sm font-semibold text-white">
                               {notification.memberName}
                             </p>
 
-                            <div className="mt-2 flex items-center gap-2 text-xs text-white/40">
-                              <FaPhone />
-                              {notification.memberPhone || "--"}
+                            <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-white/40">
+                              <FaPhone className="shrink-0" />
+                              <span className="break-all">
+                                {notification.memberPhone || "--"}
+                              </span>
                             </div>
 
                             {expiry && (
                               <div className="mt-2 flex items-center gap-2 text-xs text-white/40">
-                                <FaCalendarAlt />
+                                <FaCalendarAlt className="shrink-0" />
                                 Expired:{" "}
                                 {formatDate(notification.membershipEndDate)}
                               </div>
@@ -262,12 +277,12 @@ Fitness Factory Gym`;
                           </div>
 
                           {/* ACTIONS */}
-                          <div className="mt-4 flex flex-wrap gap-2">
+                          <div className="mt-4 flex min-w-0 flex-wrap gap-2">
                             {renewal && (
                               <Link
                                 to="/admin/renewal-requests"
                                 onClick={() => setOpen(false)}
-                                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#00C8FF]/10 px-3 py-2.5 text-xs font-bold text-[#00C8FF] transition hover:bg-[#00C8FF] hover:text-black"
+                                className="flex w-full min-w-0 items-center justify-center gap-2 rounded-lg bg-[#00C8FF]/10 px-3 py-2.5 text-center text-xs font-bold text-[#00C8FF] transition hover:bg-[#00C8FF] hover:text-black"
                               >
                                 <FaClipboardCheck size={14} />
                                 Review Renewal Request
@@ -280,7 +295,7 @@ Fitness Factory Gym`;
                                   href={getWhatsAppLink(notification)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-500/10 px-3 py-2 text-xs font-bold text-green-400 transition hover:bg-green-500 hover:text-black"
+                                  className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-green-500/10 px-2 py-2 text-xs font-bold text-green-400 transition hover:bg-green-500 hover:text-black"
                                 >
                                   <FaWhatsapp size={15} />
                                   WhatsApp
@@ -289,7 +304,7 @@ Fitness Factory Gym`;
 
                                 <a
                                   href={`tel:${notification.memberPhone}`}
-                                  className="flex items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-white/60 transition hover:border-[#FF8A00] hover:text-[#FF8A00]"
+                                  className="flex shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-white/60 transition hover:border-[#FF8A00] hover:text-[#FF8A00]"
                                 >
                                   <FaPhone size={12} />
                                   Call
@@ -309,7 +324,7 @@ Fitness Factory Gym`;
               </div>
 
               {/* FOOTER */}
-              <div className="flex items-center justify-between border-t border-white/10 p-4">
+              <div className="flex items-center justify-between gap-3 border-t border-white/10 p-3 sm:p-4">
                 <Link
                   to="/admin/members"
                   onClick={() => setOpen(false)}
@@ -322,7 +337,7 @@ Fitness Factory Gym`;
                   type="button"
                   onClick={() => refetch()}
                   disabled={isFetching}
-                  className="flex items-center gap-2 text-xs font-semibold text-white/40 transition hover:text-[#FF8A00] disabled:opacity-40"
+                  className="flex shrink-0 items-center gap-2 text-xs font-semibold text-white/40 transition hover:text-[#FF8A00] disabled:opacity-40"
                 >
                   <FaSyncAlt className={isFetching ? "animate-spin" : ""} />
                   Refresh

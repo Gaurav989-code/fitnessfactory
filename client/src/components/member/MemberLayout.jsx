@@ -13,7 +13,6 @@ import {
 
 import { FaRightFromBracket } from "react-icons/fa6";
 
-
 import { AnimatePresence, motion } from "framer-motion";
 
 import MemberSidebar from "./MemberSidebar";
@@ -110,7 +109,7 @@ export default function MemberLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-2 sm:gap-5">
             {/* NOTIFICATION BUTTON AND DROPDOWN */}
             <div className="relative">
               <button
@@ -132,6 +131,7 @@ export default function MemberLayout() {
               <AnimatePresence>
                 {notificationsOpen && (
                   <>
+                    {/* CLOSE OVERLAY */}
                     <button
                       type="button"
                       aria-label="Close notifications"
@@ -139,15 +139,24 @@ export default function MemberLayout() {
                       className="fixed inset-0 z-40 cursor-default"
                     />
 
+                    {/* NOTIFICATION PANEL */}
                     <motion.div
                       initial={{ opacity: 0, y: 10, scale: 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.97 }}
-                      className="absolute right-0 top-14 z-50 w-[min(92vw,400px)] overflow-hidden rounded-2xl border border-white/10 bg-[#151515] shadow-2xl"
+                      transition={{ duration: 0.18 }}
+                      className="
+                        fixed right-2 top-[76px] z-50
+                        w-[calc(100vw-16px)] max-w-[400px]
+                        overflow-hidden rounded-2xl
+                        border border-white/10 bg-[#151515] shadow-2xl
+                        sm:absolute sm:right-0 sm:top-14
+                        sm:w-[min(400px,calc(100vw-32px))]
+                      "
                     >
                       {/* DROPDOWN HEADER */}
-                      <div className="flex items-center justify-between border-b border-white/10 p-5">
-                        <div>
+                      <div className="flex items-center justify-between gap-2 border-b border-white/10 p-3 sm:p-5">
+                        <div className="min-w-0">
                           <h3 className="font-bold text-white">
                             Notifications
                           </h3>
@@ -157,23 +166,23 @@ export default function MemberLayout() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                           {unreadCount > 0 && (
                             <button
                               type="button"
                               onClick={handleMarkAllRead}
                               disabled={markingAll}
-                              className="text-xs font-semibold text-[#FF8A00] hover:text-white disabled:opacity-40"
+                              className="text-[10px] font-semibold text-[#FF8A00] hover:text-white disabled:opacity-40 sm:text-xs"
                             >
                               <FaCheckDouble className="mr-1 inline" />
-                              Mark all read
+                              {markingAll ? "Updating..." : "Mark all read"}
                             </button>
                           )}
 
                           <button
                             type="button"
                             onClick={() => setNotificationsOpen(false)}
-                            className="text-white/40 hover:text-white"
+                            className="rounded-lg p-2 text-white/40 hover:bg-white/5 hover:text-white"
                             aria-label="Close"
                           >
                             <FaTimes />
@@ -182,7 +191,7 @@ export default function MemberLayout() {
                       </div>
 
                       {/* NOTIFICATION LIST */}
-                      <div className="max-h-[420px] overflow-y-auto">
+                      <div className="max-h-[calc(100dvh-170px)] overflow-y-auto overscroll-contain sm:max-h-[420px]">
                         {isLoading ? (
                           <p className="p-8 text-center text-sm text-white/40">
                             Loading notifications...
@@ -203,29 +212,29 @@ export default function MemberLayout() {
                           notifications.map((notification) => (
                             <div
                               key={notification._id}
-                              className={`border-b border-white/5 p-5 ${
+                              className={`border-b border-white/5 p-3 sm:p-5 ${
                                 !notification.isRead
                                   ? "bg-orange-500/[0.04]"
                                   : ""
                               }`}
                             >
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-2">
+                              <div className="flex min-w-0 items-start justify-between gap-3">
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex min-w-0 items-start gap-2">
                                     <span
-                                      className={`h-2 w-2 shrink-0 rounded-full ${
+                                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
                                         notification.isRead
                                           ? "bg-white/20"
                                           : "bg-[#FF8A00]"
                                       }`}
                                     />
 
-                                    <h4 className="font-semibold text-white">
+                                    <h4 className="break-words text-sm font-semibold text-white">
                                       {notification.title}
                                     </h4>
                                   </div>
 
-                                  <p className="mt-2 text-sm leading-relaxed text-white/50">
+                                  <p className="mt-2 break-words text-xs leading-relaxed text-white/50 sm:text-sm">
                                     {notification.message}
                                   </p>
                                 </div>
@@ -247,9 +256,11 @@ export default function MemberLayout() {
 
                               {notification.membershipEndDate && (
                                 <div className="mt-3 flex items-center gap-2 text-xs text-white/40">
-                                  <FaCalendarAlt />
-                                  Membership expiry:{" "}
-                                  {formatDate(notification.membershipEndDate)}
+                                  <FaCalendarAlt className="shrink-0" />
+                                  <span className="break-words">
+                                    Membership expiry:{" "}
+                                    {formatDate(notification.membershipEndDate)}
+                                  </span>
                                 </div>
                               )}
 
@@ -261,6 +272,7 @@ export default function MemberLayout() {
                         )}
                       </div>
 
+                      {/* UPDATING STATUS */}
                       {isFetching && !isLoading && (
                         <p className="border-t border-white/5 px-4 py-2 text-center text-[10px] text-white/30">
                           Updating notifications...
@@ -282,7 +294,7 @@ export default function MemberLayout() {
             </div>
 
             {/* PROFILE INITIAL */}
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-energy/30 bg-energy/10 font-bold text-energy">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-energy/30 bg-energy/10 font-bold text-energy">
               {user?.fullName?.charAt(0)?.toUpperCase() || "M"}
             </div>
 
