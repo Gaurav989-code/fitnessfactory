@@ -18,7 +18,7 @@ export const expireMemberships = async () => {
     console.log("\n========== MEMBERSHIP EXPIRY CHECK ==========");
     console.log("Current date:", currentDate.toISOString());
 
-    // STEP 1: Find active memberships that have expired
+    // STEP 1: Find members whose active memberships have expired.
     const expiredCandidates = await User.find({
       role: "member",
       accountStatus: "approved",
@@ -28,13 +28,24 @@ export const expireMemberships = async () => {
 
     console.log("Expired active memberships found:", expiredCandidates.length);
 
-    // STEP 2: Mark memberships as expired
+    if (expiredCandidates.length === 0) {
+      console.log("No new expired memberships found.");
+      console.log("========== EXPIRY CHECK COMPLETED ==========\n");
+
+      return {
+        success: true,
+        expiredCount: 0,
+        notificationCount: 0,
+      };
+    }
+
+    // STEP 2: Mark only the identified memberships as expired.
+    const expiredIds = expiredCandidates.map((member) => member._id);
+
     const result = await User.updateMany(
       {
-        role: "member",
-        accountStatus: "approved",
+        _id: { $in: expiredIds },
         membershipStatus: "active",
-        membershipEndDate: { $lte: currentDate },
       },
       {
         $set: {
@@ -45,20 +56,10 @@ export const expireMemberships = async () => {
 
     console.log("Memberships updated:", result.modifiedCount);
 
-    // STEP 3: Find all expired members
-    const expiredMembers = await User.find({
-      role: "member",
-      accountStatus: "approved",
-      membershipStatus: "expired",
-      membershipEndDate: { $lte: currentDate },
-    }).select("_id fullName phone membershipEndDate");
-
-    console.log("Expired members to notify:", expiredMembers.length);
-
-    // STEP 4: Create notifications
+    // STEP 3: Create one notification for each newly expired membership.
     let createdCount = 0;
 
-    for (const member of expiredMembers) {
+    for (const member of expiredCandidates) {
       const notification = await Notification.updateOne(
         {
           user: member._id,
@@ -95,7 +96,11 @@ export const expireMemberships = async () => {
     };
   } catch (error) {
     console.error("Membership expiry job failed:", error);
-    return { success: false, error: error.message };
+
+    return {
+      success: false,
+      error: error.message,
+    };
   } finally {
     isRunning = false;
   }
@@ -104,10 +109,10 @@ export const expireMemberships = async () => {
 export const startMembershipExpiryJob = () => {
   console.log("Membership expiry scheduler started.");
 
-  // Run immediately after database connection
+  // Run immediately after database connection.
   expireMemberships();
 
-  // Run every five minutes
+  // Run every five minutes.
   cron.schedule(
     "*/5 * * * *",
     () => {
