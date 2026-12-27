@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+
 import {
   FaGaugeHigh,
   FaClipboardList,
@@ -8,6 +9,8 @@ import {
   FaXmark,
   FaCrown,
 } from "react-icons/fa6";
+
+import { preloadRoute } from "../../utils/preloadRoutes";
 
 const navigation = [
   { name: "Overview", path: "/dashboard", icon: FaGaugeHigh, end: true },
@@ -33,6 +36,7 @@ const navigation = [
 export default function MemberSidebar({ isOpen, onClose }) {
   return (
     <>
+      {/* Mobile Overlay */}
       {isOpen && (
         <button
           type="button"
@@ -53,6 +57,7 @@ export default function MemberSidebar({ isOpen, onClose }) {
             <h2 className="font-heading text-2xl font-bold tracking-wide text-white">
               FITNESS <span className="text-energy">FACTORY</span>
             </h2>
+
             <p className="text-[10px] font-semibold uppercase tracking-[3px] text-white/40">
               Member Portal
             </p>
@@ -82,6 +87,8 @@ export default function MemberSidebar({ isOpen, onClose }) {
                 key={item.path}
                 to={item.path}
                 end={item.end}
+                onMouseEnter={() => preloadRoute(item.path)}
+                onFocus={() => preloadRoute(item.path)}
                 onClick={onClose}
                 className={({ isActive }) =>
                   `flex items-center gap-4 rounded-xl px-4 py-3.5 text-sm font-semibold transition-all duration-300 ${
@@ -102,6 +109,7 @@ export default function MemberSidebar({ isOpen, onClose }) {
         <div className="border-t border-white/10 p-5">
           <div className="rounded-xl border border-cyan/10 bg-cyan/[0.04] p-4">
             <p className="text-xs font-bold text-cyan">STAY CONSISTENT</p>
+
             <p className="mt-1 text-xs leading-5 text-white/45">
               Every workout takes you one step closer to your goals.
             </p>

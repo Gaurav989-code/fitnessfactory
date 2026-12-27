@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
+
 import {
   FaDumbbell,
   FaChartLine,
@@ -12,6 +13,7 @@ import {
 } from "react-icons/fa";
 
 import { logoutUser } from "../../features/auth/authApi";
+import { preloadRoute } from "../../utils/preloadRoutes";
 
 const navigation = [
   {
@@ -78,6 +80,7 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
               <h2 className="text-sm font-bold tracking-wide">
                 FITNESS FACTORY
               </h2>
+
               <p className="mt-1 text-[10px] uppercase tracking-[3px] text-white/40">
                 Admin Panel
               </p>
@@ -109,6 +112,8 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
                   key={item.path}
                   to={item.path}
                   end
+                  onMouseEnter={() => preloadRoute(item.path)}
+                  onFocus={() => preloadRoute(item.path)}
                   onClick={onClose}
                   className={({ isActive }) =>
                     `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition duration-200 ${
@@ -132,6 +137,7 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
             <p className="text-xs font-semibold text-white">
               Fitness Factory Gym
             </p>
+
             <p className="mt-1 text-[11px] text-white/40">
               Management workspace
             </p>

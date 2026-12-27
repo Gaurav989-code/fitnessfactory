@@ -1,21 +1,26 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
+// Layout Components
 import Navbar from "./components/layout/Navbar";
 import ScrollToTop from "./components/layout/ScrollToTop";
 import Footer from "./components/layout/Footer";
 
+// Common Components
 import PageLoader from "./components/common/PageLoader";
 
+// Authentication & Layouts
 import ProtectedRoute from "./features/auth/ProtectedRoute";
 import MemberLayout from "./components/member/MemberLayout";
 import AdminLayout from "./components/admin/AdminLayout";
+
+// Load Login immediately for faster navigation
+import Login from "./pages/Login";
 
 // Public Pages
 const Home = lazy(() => import("./pages/Home"));
 const FitnessCalculator = lazy(() => import("./pages/FitnessCalculator"));
 const CalorieCalculator = lazy(() => import("./pages/CalorieCalculator"));
-const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -96,7 +101,6 @@ export default function App() {
               <Route path="profile" element={<Profile />} />
             </Route>
 
-            {/* Member Renewal */}
             <Route path="/member" element={<MemberLayout />}>
               <Route path="renew-membership" element={<RenewMembership />} />
             </Route>
@@ -106,20 +110,15 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route path="dashboard" element={<AdminDashboard />} />
-
               <Route path="members" element={<Members />} />
-
               <Route path="members/:id" element={<MemberDetails />} />
-
               <Route path="pending-members" element={<PendingMembers />} />
-
               <Route path="previous-members" element={<PreviousMembers />} />
-
               <Route path="renewal-requests" element={<RenewalRequests />} />
             </Route>
           </Route>
 
-          {/* 404 Page */}
+          {/* 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
