@@ -282,6 +282,7 @@ export const approveRenewalRequest = async (req, res) => {
 
 // @desc Reject renewal request
 // @route PATCH /api/renewals/:id/reject
+
 export const rejectRenewalRequest = async (req, res) => {
   try {
     const request = await RenewalRequest.findOneAndUpdate(
@@ -300,11 +301,19 @@ export const rejectRenewalRequest = async (req, res) => {
       { new: true, runValidators: true },
     );
 
+    if (!request) {
+      return res.status(404).json({
+        success: false,
+        message: "Pending renewal request not found.",
+      });
+    }
+
+    // Resolve the corresponding admin notification.
     await Notification.updateOne(
       {
         renewalRequest: request._id,
         type: "renewal_requested",
-        isResolved: false,
+        isResolved: { $ne: true },
       },
       {
         $set: {
@@ -314,21 +323,15 @@ export const rejectRenewalRequest = async (req, res) => {
       },
     );
 
-    if (!request) {
-      return res.status(404).json({
-        success: false,
-        message: "Pending renewal request not found.",
-      });
-    }
-
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Renewal request rejected.",
       request,
     });
   } catch (error) {
     console.error("Reject renewal error:", error);
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
       message: "Failed to reject renewal request.",
     });

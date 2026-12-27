@@ -122,7 +122,7 @@ export const adminApi = baseApi.injectEndpoints({
         method: "PATCH",
         body: { adminNote },
       }),
-      invalidatesTags: ["Renewal"],
+      invalidatesTags: ["Renewal", "Notification"],
     }),
 
     // MEMBER RENEWAL HISTORY

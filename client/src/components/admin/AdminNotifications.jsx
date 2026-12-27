@@ -11,6 +11,7 @@ import {
   FaCheckDouble,
   FaExternalLinkAlt,
   FaClipboardCheck,
+  FaSyncAlt,
 } from "react-icons/fa";
 
 import {
@@ -22,12 +23,14 @@ import {
 export default function AdminNotifications() {
   const [open, setOpen] = useState(false);
 
-  const { data, isLoading } = useGetAdminNotificationsQuery(
-    { page: 1, limit: 20 },
-    {
-      pollingInterval: 30000,
-    },
-  );
+  const { data, isLoading, isFetching, refetch } =
+    useGetAdminNotificationsQuery(
+      { page: 1, limit: 20 },
+      {
+        pollingInterval: 10000,
+        refetchOnMountOrArgChange: true,
+      },
+    );
 
   const [markRead, { isLoading: marking }] = useMarkNotificationReadMutation();
 
@@ -182,6 +185,7 @@ Fitness Factory Gym`;
                   <div>
                     {notifications.map((notification) => {
                       const renewal = isRenewalNotification(notification);
+
                       const expiry = isExpiryNotification(notification);
 
                       return (
@@ -305,14 +309,24 @@ Fitness Factory Gym`;
               </div>
 
               {/* FOOTER */}
-              <div className="border-t border-white/10 p-4">
+              <div className="flex items-center justify-between border-t border-white/10 p-4">
                 <Link
                   to="/admin/members"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-2 text-xs font-semibold text-[#FF8A00] transition hover:text-white"
+                  className="text-xs font-semibold text-[#FF8A00] transition hover:text-white"
                 >
                   View all members
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  className="flex items-center gap-2 text-xs font-semibold text-white/40 transition hover:text-[#FF8A00] disabled:opacity-40"
+                >
+                  <FaSyncAlt className={isFetching ? "animate-spin" : ""} />
+                  Refresh
+                </button>
               </div>
             </motion.div>
           </>
