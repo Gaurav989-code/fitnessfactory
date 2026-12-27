@@ -51,8 +51,6 @@ export default function App() {
   const location = useLocation();
 
   const hideLayout =
-    location.pathname === "/login" ||
-    location.pathname === "/register" ||
     location.pathname.startsWith("/dashboard") ||
     location.pathname.startsWith("/member") ||
     location.pathname.startsWith("/admin");
