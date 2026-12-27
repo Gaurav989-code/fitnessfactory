@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -10,9 +9,6 @@ import {
   FaChevronRight,
   FaUsers,
   FaEye,
-  FaCalendarAlt,
-  FaEnvelope,
-  FaPhone,
 } from "react-icons/fa";
 
 import {
@@ -21,9 +17,9 @@ import {
 } from "../../features/admin/adminApi";
 
 const statusStyles = {
-  approved: "bg-green-500/10 text-green-400 border-green-500/20",
-  pending: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-  rejected: "bg-red-500/10 text-red-400 border-red-500/20",
+  approved: "bg-green-500/10 text-green-400",
+  pending: "bg-orange-500/10 text-orange-400",
+  rejected: "bg-red-500/10 text-red-400",
 };
 
 export default function Members() {
@@ -75,61 +71,17 @@ export default function Members() {
 
   // FORMAT DATE
   const formatDate = (date) => {
-    if (!date) return "--";
-
-    return new Date(date).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    return date ? new Date(date).toLocaleDateString("en-IN") : "--";
   };
 
-  // STATUS BADGE
-  const StatusBadge = ({ value }) => (
-    <span
-      className={`inline-flex items-center rounded-full border px-3 py-1.5 text-[11px] font-bold capitalize ${
-        statusStyles[value] || "border-white/10 bg-white/10 text-white/60"
-      }`}
-    >
-      <span className="mr-2 h-1.5 w-1.5 rounded-full bg-current" />
-      {value || "Unknown"}
-    </span>
-  );
-
-  // MEMBER ACTIONS
-  const MemberActions = ({ member }) => (
-    <div className="flex items-center gap-2">
-      <Link
-        to={`/admin/members/${member._id}`}
-        title="View member details"
-        className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-cyan-500/10 px-3 py-2.5 text-xs font-bold text-cyan-400 transition hover:bg-cyan-500 hover:text-black"
-      >
-        <FaEye />
-        View Details
-      </Link>
-
-      <button
-        type="button"
-        onClick={() => handleDelete(member)}
-        disabled={deleting}
-        title="Delete member"
-        className="flex items-center justify-center rounded-lg border border-red-500/10 bg-red-500/5 p-3 text-red-400 transition hover:bg-red-500 hover:text-white disabled:opacity-40"
-      >
-        <FaTrash size={13} />
-      </button>
-    </div>
-  );
-
   return (
-    <div className="min-h-screen w-full min-w-0 max-w-full overflow-hidden bg-[#080808] px-0 py-4 text-white sm:py-6 lg:py-10">
-
+    <div className="min-h-screen min-w-0 overflow-x-hidden bg-[#080808] px-4 py-6 text-white sm:px-6 lg:px-10 lg:py-10">
       {/* HEADER */}
-      <header className="mb-6 flex min-w-0 flex-col gap-5 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
-
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <Link
             to="/admin/dashboard"
-            className="mb-4 inline-flex items-center gap-2 text-xs text-white/50 transition hover:text-[#FF8A00] sm:text-sm"
+            className="mb-4 inline-flex items-center gap-2 text-sm text-white/50 transition hover:text-[#FF8A00]"
           >
             <FaArrowLeft size={12} />
             Back to dashboard
@@ -141,31 +93,32 @@ export default function Members() {
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-xl font-bold sm:text-3xl">
+              <h1 className="text-2xl font-bold sm:text-3xl">
                 Members Management
               </h1>
 
-              <p className="mt-1 text-xs leading-relaxed text-white/40 sm:text-sm">
+              <p className="mt-1 text-sm text-white/40">
                 Manage gym registrations and membership accounts.
               </p>
             </div>
           </div>
         </div>
 
-        {/* TOTAL MEMBERS */}
-        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#151515] px-5 py-3 sm:block sm:min-w-[130px]">
-          <p className="text-xs text-white/40">Total members</p>
+        {/* TOTAL MEMBERS - ORIGINAL DESKTOP STYLE */}
+        <div className="w-full rounded-xl border border-white/10 bg-[#151515] px-5 py-3 sm:w-auto">
+          <div className="flex items-center justify-between gap-4 sm:block">
+            <p className="text-xs text-white/40">Total members</p>
 
-          <p className="text-2xl font-bold text-[#FF8A00]">
-            {totalMembers}
-          </p>
+            <p className="mt-1 text-2xl font-bold text-[#FF8A00]">
+              {totalMembers}
+            </p>
+          </div>
         </div>
       </header>
 
       {/* FILTERS */}
-      <section className="mb-6 rounded-2xl border border-white/10 bg-[#151515] p-3 sm:p-5">
-        <div className="grid min-w-0 gap-3 md:grid-cols-3">
-
+      <section className="mb-6 rounded-2xl border border-white/10 bg-[#151515] p-4 sm:p-5">
+        <div className="grid min-w-0 gap-4 md:grid-cols-3">
           {/* SEARCH */}
           <div className="relative min-w-0">
             <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
@@ -175,7 +128,7 @@ export default function Members() {
               value={search}
               onChange={(e) => updateFilter(setSearch, e.target.value)}
               placeholder="Search name, email or phone..."
-              className="w-full min-w-0 rounded-xl border border-white/10 bg-[#0B0B0B] py-3 pl-11 pr-3 text-sm outline-none transition placeholder:text-white/30 focus:border-[#FF8A00] sm:pr-4"
+              className="w-full min-w-0 rounded-xl border border-white/10 bg-[#0B0B0B] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#FF8A00]"
             />
           </div>
 
@@ -183,7 +136,7 @@ export default function Members() {
           <select
             value={status}
             onChange={(e) => updateFilter(setStatus, e.target.value)}
-            className="w-full min-w-0 rounded-xl border border-white/10 bg-[#0B0B0B] px-4 py-3 text-sm text-white outline-none focus:border-[#FF8A00]"
+            className="w-full min-w-0 rounded-xl border border-white/10 bg-[#0B0B0B] px-4 py-3 text-sm outline-none focus:border-[#FF8A00]"
           >
             <option value="all">All members</option>
             <option value="pending">Pending</option>
@@ -195,7 +148,7 @@ export default function Members() {
           <select
             value={sort}
             onChange={(e) => updateFilter(setSort, e.target.value)}
-            className="w-full min-w-0 rounded-xl border border-white/10 bg-[#0B0B0B] px-4 py-3 text-sm text-white outline-none focus:border-[#FF8A00]"
+            className="w-full min-w-0 rounded-xl border border-white/10 bg-[#0B0B0B] px-4 py-3 text-sm outline-none focus:border-[#FF8A00]"
           >
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
@@ -203,11 +156,10 @@ export default function Members() {
         </div>
       </section>
 
-      {/* REGISTERED MEMBERS */}
-      <section className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#151515]">
-
+      {/* MEMBERS */}
+      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#151515]">
         {/* SECTION HEADER */}
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-5 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
           <div>
             <h2 className="font-semibold">Registered Members</h2>
 
@@ -217,19 +169,17 @@ export default function Members() {
           </div>
 
           {isFetching && (
-            <span className="shrink-0 text-[10px] font-semibold text-[#FF8A00] sm:text-xs">
-              Updating...
-            </span>
+            <span className="text-xs text-[#FF8A00]">Updating...</span>
           )}
         </div>
 
         {/* LOADING */}
         {isLoading ? (
-          <div className="p-12 text-center text-sm text-white/50">
+          <div className="p-12 text-center text-white/50">
             Loading members...
           </div>
         ) : isError ? (
-          <div className="p-12 text-center text-sm text-red-400">
+          <div className="p-12 text-center text-red-400">
             Unable to load members. Please try again.
           </div>
         ) : members.length === 0 ? (
@@ -244,103 +194,98 @@ export default function Members() {
           </div>
         ) : (
           <>
-            {/* =====================================
-                MOBILE MEMBER CARDS
-            ====================================== */}
+            {/* MOBILE MEMBER CARDS */}
             <div className="space-y-3 p-3 md:hidden">
               {members.map((member) => (
                 <article
                   key={member._id}
-                  className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#101010] p-4"
+                  className="rounded-xl border border-white/10 bg-[#151515] p-3"
                 >
-                  {/* MEMBER NAME + STATUS */}
-                  <div className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FF8A00]/20 bg-[#FF8A00]/10 text-lg font-bold uppercase text-[#FF8A00]">
-                        {member.fullName?.charAt(0) || "M"}
-                      </div>
+                  {/* MEMBER NAME */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold text-white">
+                        {member.fullName}
+                      </p>
 
-                      <div className="min-w-0">
-                        <h3 className="break-words text-sm font-bold text-white">
-                          {member.fullName}
-                        </h3>
-
-                        <p className="mt-1 truncate text-[10px] text-white/30">
-                          ID: {member._id}
-                        </p>
-                      </div>
+                      <p className="mt-1 break-all text-[10px] text-white/35">
+                        ID: {member._id}
+                      </p>
                     </div>
 
-                    <div className="shrink-0">
-                      <StatusBadge value={member.accountStatus} />
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-1.5 text-[10px] font-semibold capitalize ${
+                        statusStyles[member.accountStatus] ||
+                        "bg-white/10 text-white/60"
+                      }`}
+                    >
+                      {member.accountStatus}
+                    </span>
+                  </div>
+
+                  <div className="my-3 border-t border-white/5" />
+
+                  {/* CONTACT */}
+                  <div className="grid gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[10px] uppercase text-white/35">
+                        Email
+                      </p>
+
+                      <p className="mt-1 break-all text-xs text-white/80">
+                        {member.email || "--"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] uppercase text-white/35">
+                        Phone
+                      </p>
+
+                      <p className="mt-1 text-xs text-white/80">
+                        {member.phone || "--"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] uppercase text-white/35">
+                        Registration
+                      </p>
+
+                      <p className="mt-1 text-xs text-white/80">
+                        {formatDate(member.createdAt)}
+                      </p>
                     </div>
                   </div>
 
-                  {/* DIVIDER */}
-                  <div className="my-4 border-t border-white/5" />
+                  {/* ACTIONS */}
+                  <div className="mt-4 flex items-center gap-2 border-t border-white/5 pt-3">
+                    <Link
+                      to={`/admin/members/${member._id}`}
+                      title="View member details"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-cyan-500/10 px-3 py-2.5 text-xs font-semibold text-cyan-400 transition hover:bg-cyan-500 hover:text-black"
+                    >
+                      <FaEye />
+                      View Details
+                    </Link>
 
-                  {/* MEMBER DETAILS */}
-                  <div className="space-y-3">
-
-                    {/* EMAIL */}
-                    <div className="flex min-w-0 items-start gap-3">
-                      <FaEnvelope className="mt-1 shrink-0 text-xs text-[#00C8FF]" />
-
-                      <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-wider text-white/30">
-                          Email Address
-                        </p>
-
-                        <p className="mt-1 break-all text-xs text-white/80">
-                          {member.email || "--"}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* PHONE */}
-                    <div className="flex items-start gap-3">
-                      <FaPhone className="mt-1 shrink-0 text-xs text-[#00C8FF]" />
-
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-white/30">
-                          Phone Number
-                        </p>
-
-                        <p className="mt-1 text-xs text-white/80">
-                          {member.phone || "--"}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* REGISTRATION DATE */}
-                    <div className="flex items-start gap-3">
-                      <FaCalendarAlt className="mt-1 shrink-0 text-xs text-[#00C8FF]" />
-
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-white/30">
-                          Registration Date
-                        </p>
-
-                        <p className="mt-1 text-xs text-white/80">
-                          {formatDate(member.createdAt)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* ACTION BUTTONS */}
-                  <div className="mt-5 border-t border-white/5 pt-4">
-                    <MemberActions member={member} />
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(member)}
+                      disabled={deleting}
+                      title="Delete member"
+                      className="rounded-lg bg-white/5 p-2.5 text-white/50 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
+                    >
+                      <FaTrash />
+                    </button>
                   </div>
                 </article>
               ))}
             </div>
 
-            {/* =====================================
-                DESKTOP TABLE
-            ====================================== */}
+            {/* DESKTOP TABLE - ORIGINAL DESIGN */}
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[850px] text-left text-sm">
+              <table className="w-full min-w-[900px] text-left text-sm">
                 <thead className="border-b border-white/10 bg-white/[0.03] text-xs uppercase text-white/40">
                   <tr>
                     <th className="px-5 py-4">Member</th>
@@ -378,11 +323,36 @@ export default function Members() {
                       </td>
 
                       <td className="px-5 py-5">
-                        <StatusBadge value={member.accountStatus} />
+                        <span
+                          className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
+                            statusStyles[member.accountStatus] ||
+                            "bg-white/10 text-white/60"
+                          }`}
+                        >
+                          {member.accountStatus}
+                        </span>
                       </td>
 
                       <td className="px-5 py-5">
-                        <MemberActions member={member} />
+                        <div className="flex items-center gap-2">
+                          <Link
+                            to={`/admin/members/${member._id}`}
+                            title="View member details"
+                            className="rounded-lg bg-cyan-500/10 p-2.5 text-cyan-400 transition hover:bg-cyan-500 hover:text-black"
+                          >
+                            <FaEye />
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(member)}
+                            disabled={deleting}
+                            title="Delete member"
+                            className="rounded-lg bg-white/5 p-2.5 text-white/50 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"
+                          >
+                            <FaTrash />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -394,8 +364,8 @@ export default function Members() {
 
         {/* PAGINATION */}
         {!isLoading && !isError && members.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-5 sm:px-5">
-            <p className="text-[11px] text-white/40 sm:text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 px-5 py-5">
+            <p className="text-xs text-white/40">
               Page {page} of {totalPages}
             </p>
 
@@ -404,8 +374,7 @@ export default function Members() {
                 type="button"
                 disabled={page <= 1 || isFetching}
                 onClick={() => setPage((current) => current - 1)}
-                className="rounded-lg border border-white/10 p-3 text-white/60 transition hover:border-[#FF8A00] hover:text-[#FF8A00] disabled:opacity-30"
-                aria-label="Previous page"
+                className="rounded-lg border border-white/10 p-3 text-white/60 hover:border-[#FF8A00] disabled:opacity-30"
               >
                 <FaChevronLeft size={12} />
               </button>
@@ -418,8 +387,7 @@ export default function Members() {
                 type="button"
                 disabled={page >= totalPages || isFetching}
                 onClick={() => setPage((current) => current + 1)}
-                className="rounded-lg border border-white/10 p-3 text-white/60 transition hover:border-[#FF8A00] hover:text-[#FF8A00] disabled:opacity-30"
-                aria-label="Next page"
+                className="rounded-lg border border-white/10 p-3 text-white/60 hover:border-[#FF8A00] disabled:opacity-30"
               >
                 <FaChevronRight size={12} />
               </button>
