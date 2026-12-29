@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   FaArrowRight,
@@ -72,6 +72,25 @@ const fadeUp = {
 export default function Gallery() {
   const [selectedImage, setSelectedImage] = useState(null);
 
+  // Close lightbox with Escape key and prevent background scrolling.
+  useEffect(() => {
+    if (!selectedImage) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedImage(null);
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedImage]);
+
   return (
     <section
       id="gallery"
@@ -93,6 +112,7 @@ export default function Gallery() {
           <div className="max-w-2xl">
             <div className="mb-5 flex items-center gap-3">
               <span className="h-[2px] w-10 bg-[#FF8A00]" />
+
               <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#00C8FF]">
                 Inside Fitness Factory
               </span>
@@ -130,11 +150,15 @@ export default function Gallery() {
               onClick={() => setSelectedImage(item)}
               className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-[#101923] text-left ${item.className}`}
               aria-label={`View ${item.title}`}
+              aria-haspopup="dialog"
             >
               <img
                 src={item.image}
                 alt={item.title}
+                width={1200}
+                height={900}
                 loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
 
@@ -176,6 +200,7 @@ export default function Gallery() {
               <h3 className="font-heading text-2xl font-bold uppercase text-white">
                 Be Part Of The Energy.
               </h3>
+
               <p className="mt-1 text-xs text-[#A3B0BD]">
                 Your fitness journey starts here.
               </p>
@@ -185,7 +210,7 @@ export default function Gallery() {
           <a
             href="https://wa.me/917756858520?text=Hello%20Fitness%20Factory%20Gym!%20I%20would%20like%20to%20know%20more%20about%20membership."
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#FF8A00] px-7 py-4 text-xs font-extrabold uppercase tracking-wider text-[#05080D] transition-all hover:bg-[#00C8FF] sm:w-auto"
           >
             Join Our Gym
@@ -198,6 +223,9 @@ export default function Gallery() {
       <AnimatePresence>
         {selectedImage && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedImage.title}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -223,6 +251,9 @@ export default function Gallery() {
               <img
                 src={selectedImage.image}
                 alt={selectedImage.title}
+                width={1600}
+                height={1200}
+                decoding="async"
                 className="max-h-[75vh] w-full object-contain"
               />
 
@@ -230,6 +261,7 @@ export default function Gallery() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#00C8FF]">
                   {selectedImage.category}
                 </p>
+
                 <h3 className="mt-2 font-heading text-3xl font-bold uppercase text-white">
                   {selectedImage.title}
                 </h3>
