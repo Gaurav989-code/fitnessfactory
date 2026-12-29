@@ -88,12 +88,10 @@ const Hero = () => {
           {/* Main Heading */}
           <motion.h1
             variants={fadeUp}
-            className="font-heading text-7xl font-black uppercase leading-[0.9] tracking-tight sm:text-8xl md:text-[110px] lg:text-[135px]"
+            className="font-heading text-7xl font-black uppercase leading-[0.82] tracking-tight sm:text-8xl md:text-[110px] lg:text-[135px]"
           >
             <span className="block text-[#ff8a00]">Train Hard</span>
-
             <span className="block text-gradient">Stay Fit</span>
-
             <span className="block text-white">
               Live Strong<span className="text-energy">.</span>
             </span>
