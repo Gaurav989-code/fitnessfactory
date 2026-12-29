@@ -13,40 +13,49 @@ const galleryImages = [
     id: 1,
     category: "Training",
     title: "Strength In Motion",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=85",
+    image: "/images/gallery1.png",
     className: "md:row-span-2",
   },
   {
     id: 2,
     category: "Equipment",
     title: "Built For Performance",
-    image:
-      "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1000&q=85",
+    image: "/images/gallery2.png",
     className: "",
   },
   {
     id: 3,
     category: "Workout",
     title: "Push Your Limits",
-    image:
-      "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?auto=format&fit=crop&w=1000&q=85",
+    image: "/images/gallery3.png",
     className: "",
   },
   {
     id: 4,
     category: "Fitness",
     title: "Every Rep Counts",
-    image:
-      "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=1000&q=85",
+    image: "/images/gallery4.png",
     className: "",
   },
   {
     id: 5,
     category: "Training",
     title: "Stronger Every Day",
-    image:
-      "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1000&q=85",
+    image: "/images/gallery5.png",
+    className: "",
+  },
+  {
+    id: 6,
+    category: "Training",
+    title: "Stronger Every Day",
+    image: "/images/gallery6.png",
+    className: "",
+  },
+  {
+    id: 7,
+    category: "Training",
+    title: "Stronger Every Day",
+    image: "/images/gallery7.png",
     className: "",
   },
 ];

@@ -6,22 +6,19 @@ const trainers = [
   {
     name: "Strength Coach",
     role: "STRENGTH & CONDITIONING",
-    image:
-      "https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=900&q=85",
+    image: "/images/trainer1.avif",
     number: "01",
   },
   {
     name: "Fitness Coach",
     role: "PERSONAL TRAINING",
-    image:
-      "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=85",
+    image: "/images/trainer2.avif",
     number: "02",
   },
   {
     name: "Workout Coach",
     role: "FITNESS & WELLNESS",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=85",
+    image: "/images/trainer3.avif",
     number: "03",
   },
 ];

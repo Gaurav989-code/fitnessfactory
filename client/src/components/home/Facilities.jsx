@@ -13,8 +13,7 @@ const facilities = [
     number: "01",
     title: "Weight Training",
     description: "Build strength with dedicated workout equipment.",
-    image:
-      "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1100&q=85",
+    image: "/images/waight1.avif",
     icon: FaDumbbell,
     size: "large",
   },
@@ -22,8 +21,7 @@ const facilities = [
     number: "02",
     title: "Cardio Zone",
     description: "Improve endurance and cardiovascular fitness.",
-    image:
-      "https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=900&q=85",
+    image: "/images/cardio2.avif",
     icon: FaHeartPulse,
     size: "small",
   },
@@ -31,8 +29,7 @@ const facilities = [
     number: "03",
     title: "Nutrition Guidance",
     description: "Build better habits to support your fitness goals.",
-    image:
-      "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=85",
+    image: "/images/nutrition.avif",
     icon: FaAppleWhole,
     size: "small",
   },
@@ -40,8 +37,7 @@ const facilities = [
     number: "04",
     title: "Functional Training",
     description: "Improve mobility, balance and everyday strength.",
-    image:
-      "https://images.unsplash.com/photo-1517963879433-6ad2b056d712?auto=format&fit=crop&w=1100&q=85",
+    image: "/images/functional.avif",
     icon: FaPersonRunning,
     size: "large",
   },

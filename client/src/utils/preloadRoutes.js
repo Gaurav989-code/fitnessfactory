@@ -1,17 +1,31 @@
+import {
+  loadAdminDashboard,
+  loadMembers,
+  loadPendingMembers,
+  loadPreviousMembers,
+  loadRenewalRequests,
+  loadMemberDashboard,
+  loadFitnessForm,
+  loadMeasurements,
+  loadProgress,
+  loadProfile,
+  loadRenewMembership,
+} from "./routeImports";
+
 const routePreloaders = {
-  "/admin/dashboard": () => import("../pages/admin/AdminDashboard"),
-  "/admin/members": () => import("../pages/admin/Members"),
-  "/admin/pending-members": () => import("../pages/admin/PendingMembers"),
-  "/admin/previous-members": () => import("../pages/admin/PreviousMembers"),
-  "/admin/renewal-requests": () => import("../pages/admin/RenewalRequests"),
+  "/admin/dashboard": loadAdminDashboard,
+  "/admin/members": loadMembers,
+  "/admin/pending-members": loadPendingMembers,
+  "/admin/previous-members": loadPreviousMembers,
+  "/admin/renewal-requests": loadRenewalRequests,
 
-  "/dashboard": () => import("../pages/member/MemberDashboard"),
-  "/dashboard/fitness-form": () => import("../pages/member/FitnessForm"),
-  "/dashboard/measurements": () => import("../pages/member/Measurements"),
-  "/dashboard/progress": () => import("../pages/member/Progress"),
-  "/dashboard/profile": () => import("../pages/member/Profile"),
+  "/dashboard": loadMemberDashboard,
+  "/dashboard/fitness-form": loadFitnessForm,
+  "/dashboard/measurements": loadMeasurements,
+  "/dashboard/progress": loadProgress,
+  "/dashboard/profile": loadProfile,
 
-  "/member/renew-membership": () => import("../pages/member/RenewMembership"),
+  "/member/renew-membership": loadRenewMembership,
 };
 
 const preloadedRoutes = new Set();
@@ -21,10 +35,14 @@ export function preloadRoute(path) {
 
   if (!preload || preloadedRoutes.has(path)) return;
 
+  const promise = preload();
+
   preloadedRoutes.add(path);
 
-  preload().catch((error) => {
+  promise.catch((error) => {
     preloadedRoutes.delete(path);
     console.error(`Failed to preload route: ${path}`, error);
   });
+
+  return promise;
 }

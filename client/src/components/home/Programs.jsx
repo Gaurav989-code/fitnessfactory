@@ -1,4 +1,3 @@
-
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { FaArrowUpRightFromSquare } from "react-icons/fa6";
@@ -8,8 +7,7 @@ const programs = [
     number: "01",
     title: "Strength Training",
     subtitle: "BUILD YOUR POWER",
-    image:
-      "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1000&q=85",
+    image: "/images/program1.avif",
     description:
       "Develop strength, improve performance and push your physical limits.",
     accent: "text-energy",
@@ -18,18 +16,15 @@ const programs = [
     number: "02",
     title: "Muscle Building",
     subtitle: "SHAPE YOUR BODY",
-    image:
-      "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?auto=format&fit=crop&w=1000&q=85",
-    description:
-      "Build muscle with focused workouts and consistent training.",
+    image: "/images/program2.avif",
+    description: "Build muscle with focused workouts and consistent training.",
     accent: "text-cyan",
   },
   {
     number: "03",
     title: "Weight Loss",
     subtitle: "BECOME YOUR BEST",
-    image:
-      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=85",
+    image: "/images/program3.avif",
     description:
       "Improve fitness, burn calories and work towards a healthier lifestyle.",
     accent: "text-energy",
@@ -38,8 +33,7 @@ const programs = [
     number: "04",
     title: "Cardio Training",
     subtitle: "BOOST YOUR ENDURANCE",
-    image:
-      "https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=1000&q=85",
+    image: "/images/program4.avif",
     description:
       "Improve stamina and cardiovascular fitness through active training.",
     accent: "text-cyan",
@@ -48,8 +42,7 @@ const programs = [
     number: "05",
     title: "Personal Training",
     subtitle: "TRAIN WITH PURPOSE",
-    image:
-      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1000&q=85",
+    image: "/images/program5.avif",
     description:
       "Get focused guidance and a workout approach around your goals.",
     accent: "text-energy",
@@ -58,10 +51,8 @@ const programs = [
     number: "06",
     title: "Functional Fitness",
     subtitle: "MOVE BETTER. FEEL STRONGER.",
-    image:
-      "https://images.unsplash.com/photo-1517963879433-6ad2b056d712?auto=format&fit=crop&w=1000&q=85",
-    description:
-      "Build balance, mobility and strength for everyday movement.",
+    image: "/images/program6.avif",
+    description: "Build balance, mobility and strength for everyday movement.",
     accent: "text-cyan",
   },
 ];
@@ -93,7 +84,6 @@ export default function Programs() {
       <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-cyan/10 blur-[150px]" />
 
       <div className="container-main relative z-10">
-
         {/* Heading */}
         <div className="mb-14 grid gap-8 lg:mb-20 lg:grid-cols-[1fr_0.55fr] lg:items-end">
           <motion.div
@@ -166,7 +156,9 @@ export default function Programs() {
 
               {/* Content */}
               <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                <p className={`mb-3 text-[10px] font-extrabold tracking-[0.25em] ${program.accent}`}>
+                <p
+                  className={`mb-3 text-[10px] font-extrabold tracking-[0.25em] ${program.accent}`}
+                >
                   {program.subtitle}
                 </p>
 
@@ -204,7 +196,6 @@ export default function Programs() {
             <FaArrowUpRightFromSquare className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
           </a>
         </motion.div>
-
       </div>
     </section>
   );

@@ -1,6 +1,29 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
+// Shared route imports
+import {
+  loadHome,
+  loadFitnessCalculator,
+  loadCalorieCalculator,
+  loadCustomDietPlans,
+  loadSportsNutrition,
+  loadCardio,
+  loadTraining,
+  loadMemberDashboard,
+  loadFitnessForm,
+  loadMeasurements,
+  loadProgress,
+  loadProfile,
+  loadRenewMembership,
+  loadAdminDashboard,
+  loadMembers,
+  loadMemberDetails,
+  loadPendingMembers,
+  loadPreviousMembers,
+  loadRenewalRequests,
+} from "./utils/routeImports";
+
 // Layout Components
 import Navbar from "./components/layout/Navbar";
 import ScrollToTop from "./components/layout/ScrollToTop";
@@ -11,41 +34,37 @@ import ProtectedRoute from "./features/auth/ProtectedRoute";
 import MemberLayout from "./components/member/MemberLayout";
 import AdminLayout from "./components/admin/AdminLayout";
 
-// Load Login immediately for faster navigation
+// Authentication Pages
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 
 // Public Pages
-const Home = lazy(() => import("./pages/Home"));
-const FitnessCalculator = lazy(() => import("./pages/FitnessCalculator"));
-const CalorieCalculator = lazy(() => import("./pages/CalorieCalculator"));
-
-// Member Pages
-import MemberDashboard from "./pages/member/MemberDashboard";
-import FitnessForm from "./pages/member/FitnessForm";
-import Measurements from "./pages/member/Measurements";
-import Progress from "./pages/member/Progress";
-import Profile from "./pages/member/Profile";
-import RenewMembership from "./pages/member/RenewMembership";
-
-// Admin Pages
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import Members from "./pages/admin/Members";
-import MemberDetails from "./pages/admin/MemberDetails";
-import PendingMembers from "./pages/admin/PendingMembers";
-import PreviousMembers from "./pages/admin/PreviousMembers";
-import RenewalRequests from "./pages/admin/RenewalRequests";
+const Home = lazy(loadHome);
+const FitnessCalculator = lazy(loadFitnessCalculator);
+const CalorieCalculator = lazy(loadCalorieCalculator);
 
 // Facility Pages
-const CustomDietPlans = lazy(
-  () => import("./pages/facilities/CustomDietPlans"),
-);
-const SportsNutrition = lazy(
-  () => import("./pages/facilities/SportsNutrition"),
-);
-const Cardio = lazy(() => import("./pages/facilities/Cardio"));
-const Training = lazy(() => import("./pages/facilities/Training"));
+const CustomDietPlans = lazy(loadCustomDietPlans);
+const SportsNutrition = lazy(loadSportsNutrition);
+const Cardio = lazy(loadCardio);
+const Training = lazy(loadTraining);
+
+// Member Pages
+const MemberDashboard = lazy(loadMemberDashboard);
+const FitnessForm = lazy(loadFitnessForm);
+const Measurements = lazy(loadMeasurements);
+const Progress = lazy(loadProgress);
+const Profile = lazy(loadProfile);
+const RenewMembership = lazy(loadRenewMembership);
+
+// Admin Pages
+const AdminDashboard = lazy(loadAdminDashboard);
+const Members = lazy(loadMembers);
+const MemberDetails = lazy(loadMemberDetails);
+const PendingMembers = lazy(loadPendingMembers);
+const PreviousMembers = lazy(loadPreviousMembers);
+const RenewalRequests = lazy(loadRenewalRequests);
 
 export default function App() {
   const location = useLocation();
@@ -113,8 +132,11 @@ export default function App() {
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="members" element={<Members />} />
               <Route path="members/:id" element={<MemberDetails />} />
+
               <Route path="pending-members" element={<PendingMembers />} />
+
               <Route path="previous-members" element={<PreviousMembers />} />
+
               <Route path="renewal-requests" element={<RenewalRequests />} />
             </Route>
           </Route>

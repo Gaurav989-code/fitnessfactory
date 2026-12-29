@@ -13,7 +13,12 @@ import {
 import { preloadRoute } from "../../utils/preloadRoutes";
 
 const navigation = [
-  { name: "Overview", path: "/dashboard", icon: FaGaugeHigh, end: true },
+  {
+    name: "Overview",
+    path: "/dashboard",
+    icon: FaGaugeHigh,
+    end: true,
+  },
   {
     name: "Fitness Form",
     path: "/dashboard/fitness-form",
@@ -24,13 +29,21 @@ const navigation = [
     path: "/dashboard/measurements",
     icon: FaWeightScale,
   },
-  { name: "My Progress", path: "/dashboard/progress", icon: FaChartLine },
+  {
+    name: "My Progress",
+    path: "/dashboard/progress",
+    icon: FaChartLine,
+  },
   {
     name: "Renew Membership",
     path: "/member/renew-membership",
     icon: FaCrown,
   },
-  { name: "My Profile", path: "/dashboard/profile", icon: FaUser },
+  {
+    name: "My Profile",
+    path: "/dashboard/profile",
+    icon: FaUser,
+  },
 ];
 
 export default function MemberSidebar({ isOpen, onClose }) {
@@ -82,13 +95,16 @@ export default function MemberSidebar({ isOpen, onClose }) {
           {navigation.map((item) => {
             const Icon = item.icon;
 
+            const handlePreload = () => preloadRoute(item.path);
+
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
                 end={item.end}
-                onMouseEnter={() => preloadRoute(item.path)}
-                onFocus={() => preloadRoute(item.path)}
+                onMouseEnter={handlePreload}
+                onFocus={handlePreload}
+                onTouchStart={handlePreload}
                 onClick={onClose}
                 className={({ isActive }) =>
                   `flex items-center gap-4 rounded-xl px-4 py-3.5 text-sm font-semibold transition-all duration-300 ${

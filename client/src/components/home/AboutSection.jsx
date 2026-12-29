@@ -173,16 +173,19 @@ const AboutSection = () => {
               rounded-2xl border border-white/10"
             >
               <motion.img
-                src="https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg?auto=compress&cs=tinysrgb&w=1400"
+                src="/images/about.avif"
                 alt="Athlete training with weights in a gym"
+                width={800}
+                height={1000}
                 loading="lazy"
+                decoding="async"
                 initial={{ scale: 1.12 }}
                 whileInView={{ scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.5, ease: "easeOut" }}
                 className="h-[420px] w-full object-cover
-                  transition-transform duration-700
-                  hover:scale-105 sm:h-[540px]"
+    transition-transform duration-700
+    hover:scale-105 sm:h-[540px]"
               />
 
               {/* IMAGE OVERLAY */}

@@ -107,13 +107,16 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
             {navigation.map((item) => {
               const Icon = item.icon;
 
+              const handlePreload = () => preloadRoute(item.path);
+
               return (
                 <NavLink
                   key={item.path}
                   to={item.path}
                   end
-                  onMouseEnter={() => preloadRoute(item.path)}
-                  onFocus={() => preloadRoute(item.path)}
+                  onMouseEnter={handlePreload}
+                  onFocus={handlePreload}
+                  onTouchStart={handlePreload}
                   onClick={onClose}
                   className={({ isActive }) =>
                     `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition duration-200 ${

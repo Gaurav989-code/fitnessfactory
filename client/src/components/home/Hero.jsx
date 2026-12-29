@@ -44,12 +44,7 @@ const Hero = () => {
       {/* Optimized Hero Background Image */}
 
       <img
-        src="https://images.pexels.com/photos/38055044/pexels-photo-38055044/free-photo-of-intense-gym-workout-with-dumbbells.jpeg?auto=compress&cs=tinysrgb&w=1920"
-        srcSet="
-    https://images.pexels.com/photos/38055044/pexels-photo-38055044/free-photo-of-intense-gym-workout-with-dumbbells.jpeg?auto=compress&cs=tinysrgb&w=768 768w,
-    https://images.pexels.com/photos/38055044/pexels-photo-38055044/free-photo-of-intense-gym-workout-with-dumbbells.jpeg?auto=compress&cs=tinysrgb&w=1280 1280w,
-    https://images.pexels.com/photos/38055044/pexels-photo-38055044/free-photo-of-intense-gym-workout-with-dumbbells.jpeg?auto=compress&cs=tinysrgb&w=1920 1920w
-  "
+        src="/images/Hero.avif"
         sizes="100vw"
         alt="Fitness Factory Gym workout area"
         aria-hidden="true"
