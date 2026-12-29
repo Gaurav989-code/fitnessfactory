@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import {
   FaDumbbell,
-  FaArrowUpRightFromSquare,
   FaArrowRight,
   FaPhone,
   FaLocationDot,
@@ -15,8 +14,8 @@ const PHONE_PRIMARY = "07756858520";
 const PHONE_SECONDARY = "7774804883";
 const WHATSAPP_NUMBER = "917756858520";
 
-// Update this when the gym's actual Instagram profile is available.
-const INSTAGRAM_URL = "#";
+const INSTAGRAM_URL =
+  "https://www.instagram.com/fitnessfactroygymsangamner?utm_source=ig_web_button_share_sheet&knvt=ZDNlZDc0MzIxNw==";
 
 const navigationLinks = [
   { name: "Home", href: "/" },
@@ -67,7 +66,7 @@ export default function Footer() {
           </div>
 
           <a
-            href="#contact"
+            href="/#contact"
             className="group inline-flex w-fit items-center gap-4 rounded-full bg-[#FF8A00] px-7 py-4 text-sm font-extrabold uppercase tracking-wider text-[#05080D] transition-all duration-300 hover:bg-[#00C8FF] hover:shadow-[0_0_30px_rgba(0,200,255,0.2)]"
           >
             Join Fitness Factory
@@ -106,13 +105,13 @@ export default function Footer() {
               <span className="text-[#00C8FF]">Live Strong.</span>
             </p>
 
-            {/* Social */}
+            {/* Social links */}
             <div className="mt-7 flex items-center gap-3">
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}`}
                 target="_blank"
-                rel="noreferrer"
-                aria-label="WhatsApp"
+                rel="noopener noreferrer"
+                aria-label="Chat with Fitness Factory Gym on WhatsApp"
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#111C28] text-lg text-[#A3B0BD] transition-all duration-300 hover:border-[#00C8FF] hover:bg-[#00C8FF] hover:text-[#05080D]"
               >
                 <FaWhatsapp />
@@ -120,9 +119,9 @@ export default function Footer() {
 
               <a
                 href={INSTAGRAM_URL}
-                target={INSTAGRAM_URL === "#" ? undefined : "_blank"}
-                rel="noreferrer"
-                aria-label="Instagram"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Fitness Factory Gym on Instagram"
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#111C28] text-lg text-[#A3B0BD] transition-all duration-300 hover:border-[#FF8A00] hover:bg-[#FF8A00] hover:text-[#05080D]"
               >
                 <FaInstagram />
@@ -161,7 +160,7 @@ export default function Footer() {
               {programLinks.map((program) => (
                 <li key={program}>
                   <a
-                    href="#programs"
+                    href="/#programs"
                     className="group flex w-fit items-center gap-2 text-sm text-[#A3B0BD] transition-colors duration-300 hover:text-[#00C8FF]"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[#FF8A00] opacity-0 transition-all duration-300 group-hover:opacity-100" />
@@ -210,7 +209,7 @@ export default function Footer() {
               <a
                 href="https://www.google.com/maps/search/?api=1&query=Fitness+Factory+Gym+Deepraj+Complex+Sangamner+Maharashtra+422605"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="group flex items-start gap-3"
               >
                 <FaLocationDot className="mt-1 shrink-0 text-[#FF8A00]" />

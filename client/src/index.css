@@ -1,35 +1,32 @@
-
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap");
-
 @import "tailwindcss";
 
 @theme {
   /* BRAND COLORS */
-  --color-energy: #FF8A00;
-  --color-energy-light: #FFA733;
+  --color-energy: #ff8a00;
+  --color-energy-light: #ffa733;
 
-  --color-cyan: #00C8FF;
-  --color-cyan-light: #55DDFF;
+  --color-cyan: #00c8ff;
+  --color-cyan-light: #55ddff;
 
   /* DARK THEME */
-  --color-dark: #05080D;
-  --color-dark-soft: #0A111A;
-  --color-dark-card: #111C28;
+  --color-dark: #05080d;
+  --color-dark-soft: #0a111a;
+  --color-dark-card: #111c28;
 
   /* TEXT COLORS */
-  --color-muted: #A3B0BD;
+  --color-muted: #a3b0bd;
 
   /* FONTS */
-  --font-heading: "Barlow Condensed", sans-serif;
-  --font-body: "Inter", sans-serif;
+  --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Inter", Arial, sans-serif;
 }
 
 /* ROOT */
 
 :root {
   font-family: var(--font-body);
-  color: #FFFFFF;
-  background: #05080D;
+  color: #ffffff;
+  background: #05080d;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -47,7 +44,7 @@
 }
 
 html {
-  background: #05080D;
+  background: #05080d;
   scroll-behavior: auto;
 }
 
@@ -81,8 +78,8 @@ img {
 /* TEXT SELECTION */
 
 ::selection {
-  background: #00C8FF;
-  color: #05080D;
+  background: #00c8ff;
+  color: #05080d;
 }
 
 /* CUSTOM SCROLLBAR */
@@ -92,25 +89,21 @@ img {
 }
 
 ::-webkit-scrollbar-track {
-  background: #05080D;
+  background: #05080d;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    #00C8FF,
-    #FF8A00
-  );
+  background: linear-gradient(180deg, #00c8ff, #ff8a00);
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #55DDFF;
+  background: #55ddff;
 }
 
 /* REUSABLE UTILITIES */
 
-/* Container */
+/* CONTAINER */
 
 @utility container-padding {
   @apply px-5 sm:px-8 lg:px-12 xl:px-16;
@@ -121,7 +114,7 @@ img {
     px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20;
 }
 
-/* Section Spacing */
+/* SECTION SPACING */
 
 @utility section-padding {
   @apply py-20 md:py-28 lg:py-32;
@@ -130,12 +123,7 @@ img {
 /* BRAND GRADIENT */
 
 @utility text-gradient {
-  background: linear-gradient(
-    90deg,
-    #FF8A00 0%,
-    #00C8FF 55%,
-    #FFFFFF 100%
-  );
+  background: linear-gradient(90deg, #ff8a00 0%, #00c8ff 55%, #ffffff 100%);
 
   -webkit-background-clip: text;
   background-clip: text;
@@ -189,6 +177,3 @@ html.lenis body {
     transition-duration: 0.01ms !important;
   }
 }
-
-
-/* [#00c8ff] */

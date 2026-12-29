@@ -181,6 +181,11 @@ const Navbar = () => {
               <img
                 src="/fitnessfactorylogo.png"
                 alt="Fitness Factory Gym"
+                width="48"
+                height="48"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
                 className="h-full w-full object-contain p-1"
               />
             </div>

@@ -98,7 +98,10 @@ export default function Trainers() {
                 <img
                   src={trainer.image}
                   alt={trainer.name}
+                  width="600"
+                  height="800"
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover object-center transition-transform duration-1000 group-hover:scale-110"
                 />
 
