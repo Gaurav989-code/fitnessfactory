@@ -69,7 +69,8 @@ export const adminApi = baseApi.injectEndpoints({
         url: "/admin/previous-members",
         params: { search, page, limit },
       }),
-      providesTags: ["Member"],
+      providesTags: ["PreviousMembers"],
+      keepUnusedDataFor: 300,
     }),
 
     // ADMIN NOTIFICATIONS

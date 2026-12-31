@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { motion } from "framer-motion";
 
@@ -54,7 +53,6 @@ export default function PreviousMembers() {
 
   return (
     <div className="min-h-screen min-w-0 space-y-6 overflow-x-hidden bg-[#080808] p-4 text-white sm:space-y-8 sm:p-6 lg:p-8">
-
       {/* HEADER */}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
@@ -97,9 +95,7 @@ export default function PreviousMembers() {
 
           <h2 className="mt-3 text-3xl font-black">{total}</h2>
 
-          <p className="mt-1 text-xs text-gray-500">
-            Archived member contacts
-          </p>
+          <p className="mt-1 text-xs text-gray-500">Archived member contacts</p>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-[#151515] p-4 sm:p-6">
@@ -111,9 +107,7 @@ export default function PreviousMembers() {
             </div>
           </div>
 
-          <h2 className="mt-3 text-2xl font-black sm:text-3xl">
-            Available
-          </h2>
+          <h2 className="mt-3 text-2xl font-black sm:text-3xl">Available</h2>
 
           <p className="mt-1 text-xs text-gray-500">
             Call former members directly
@@ -138,7 +132,6 @@ export default function PreviousMembers() {
 
       {/* MEMBER LIST */}
       <section className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#151515]">
-
         {/* SECTION HEADER */}
         <div className="border-b border-white/10 p-4 sm:p-5">
           <h2 className="text-base font-bold sm:text-lg">
@@ -152,8 +145,19 @@ export default function PreviousMembers() {
 
         {/* LOADING */}
         {isLoading ? (
-          <div className="p-10 text-center text-sm text-gray-400">
-            Loading previous members...
+          <div className="divide-y divide-white/5">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex animate-pulse items-center gap-4 px-5 py-5"
+              >
+                <div className="h-10 w-10 rounded-lg bg-white/10" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3 w-40 rounded bg-white/10" />
+                  <div className="h-2 w-24 rounded bg-white/5" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : isError ? (
           <div className="p-8 text-center">
@@ -175,9 +179,7 @@ export default function PreviousMembers() {
               <FaArchive size={25} />
             </div>
 
-            <h3 className="font-bold text-white">
-              No previous members found
-            </h3>
+            <h3 className="font-bold text-white">No previous members found</h3>
 
             <p className="mt-2 text-sm text-gray-500">
               {search
@@ -189,7 +191,6 @@ export default function PreviousMembers() {
           <>
             {/* MEMBER LIST - RESPONSIVE TABLE */}
             <div className="w-full">
-
               {/* DESKTOP TABLE HEADER */}
               <div className="hidden border-b border-white/10 bg-white/[0.04] px-5 py-4 text-xs uppercase text-gray-500 sm:grid sm:grid-cols-[1.5fr_1fr_1fr_auto] sm:items-center sm:gap-4 lg:px-6">
                 <span>Member</span>
@@ -201,11 +202,8 @@ export default function PreviousMembers() {
               {/* MEMBER ROWS */}
               <div className="divide-y divide-white/5">
                 {members.map((member, index) => (
-                  <motion.div
+                  <div
                     key={member._id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.03 }}
                     className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 transition hover:bg-white/[0.02] sm:grid-cols-[1.5fr_1fr_1fr_auto] sm:gap-4 sm:px-5 sm:py-5 lg:px-6"
                   >
                     {/* MEMBER */}
@@ -257,7 +255,7 @@ export default function PreviousMembers() {
                         Call
                       </a>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -272,9 +270,7 @@ export default function PreviousMembers() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() =>
-                    setPage((current) => Math.max(1, current - 1))
-                  }
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
                   disabled={page <= 1 || isFetching}
                   className="rounded-lg border border-white/10 p-3 text-gray-400 transition hover:border-[#FF8A00] disabled:opacity-30"
                   aria-label="Previous page"

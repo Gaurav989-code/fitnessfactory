@@ -28,21 +28,28 @@ const routePreloaders = {
   "/member/renew-membership": loadRenewMembership,
 };
 
-const preloadedRoutes = new Set();
+// Cache promises to avoid duplicate imports.
+const preloadedRoutes = new Map();
 
 export function preloadRoute(path) {
   const preload = routePreloaders[path];
 
-  if (!preload || preloadedRoutes.has(path)) return;
+  if (!preload) return Promise.resolve();
 
-  const promise = preload();
+  // Reuse existing preload request.
+  if (preloadedRoutes.has(path)) {
+    return preloadedRoutes.get(path);
+  }
 
-  preloadedRoutes.add(path);
-
-  promise.catch((error) => {
+  const promise = preload().catch((error) => {
     preloadedRoutes.delete(path);
+
     console.error(`Failed to preload route: ${path}`, error);
+
+    throw error;
   });
+
+  preloadedRoutes.set(path, promise);
 
   return promise;
 }

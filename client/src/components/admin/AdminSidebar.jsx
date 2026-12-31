@@ -115,6 +115,7 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
                   to={item.path}
                   end
                   onMouseEnter={handlePreload}
+                  onMouseDown={handlePreload}
                   onFocus={handlePreload}
                   onTouchStart={handlePreload}
                   onClick={onClose}
