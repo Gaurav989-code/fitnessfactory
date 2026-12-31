@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 
@@ -29,7 +29,9 @@ import {
 import Navbar from "./components/layout/Navbar";
 import ScrollToTop from "./components/layout/ScrollToTop";
 import Footer from "./components/layout/Footer";
-import PageLoader from "./components/PageLoader";
+
+// Common Components
+import PageLoader from "./components/common/PageLoader";
 
 // Authentication & Layouts
 import ProtectedRoute from "./features/auth/ProtectedRoute";
@@ -71,10 +73,17 @@ const RenewalRequests = lazy(loadRenewalRequests);
 export default function App() {
   const location = useLocation();
 
-  // Show PageLoader on homepage load and refresh.
+  // Show loader whenever the homepage is loaded or refreshed.
   const [showPreloader, setShowPreloader] = useState(
     () => location.pathname === "/",
   );
+
+  // Show loader on homepage navigation and refresh.
+  useEffect(() => {
+    if (location.pathname === "/") {
+      setShowPreloader(true);
+    }
+  }, [location.pathname]);
 
   const hideLayout =
     location.pathname.startsWith("/dashboard") ||
