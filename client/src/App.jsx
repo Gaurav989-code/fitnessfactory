@@ -1,5 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 
 // Shared route imports
 import {
@@ -28,6 +29,7 @@ import {
 import Navbar from "./components/layout/Navbar";
 import ScrollToTop from "./components/layout/ScrollToTop";
 import Footer from "./components/layout/Footer";
+import PageLoader from "./components/PageLoader";
 
 // Authentication & Layouts
 import ProtectedRoute from "./features/auth/ProtectedRoute";
@@ -69,6 +71,11 @@ const RenewalRequests = lazy(loadRenewalRequests);
 export default function App() {
   const location = useLocation();
 
+  // Show PageLoader on homepage load and refresh.
+  const [showPreloader, setShowPreloader] = useState(
+    () => location.pathname === "/",
+  );
+
   const hideLayout =
     location.pathname.startsWith("/dashboard") ||
     location.pathname.startsWith("/member") ||
@@ -78,8 +85,17 @@ export default function App() {
     <>
       <ScrollToTop />
 
+      {/* Website Page Loader */}
+      <AnimatePresence>
+        {showPreloader && (
+          <PageLoader onComplete={() => setShowPreloader(false)} />
+        )}
+      </AnimatePresence>
+
+      {/* Navbar */}
       {!hideLayout && <Navbar />}
 
+      {/* Application Routes */}
       <Suspense
         fallback={
           <div className="flex min-h-[60vh] items-center justify-center bg-[#080808]">
@@ -146,6 +162,7 @@ export default function App() {
         </Routes>
       </Suspense>
 
+      {/* Footer */}
       {!hideLayout && <Footer />}
     </>
   );
